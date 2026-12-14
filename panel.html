@@ -119,13 +119,20 @@ const ver = v => { $('#login').hidden = v !== 'login'; $('#app').hidden = v !== 
 const ESTADOS = ['Nuevo', 'En proceso', 'Resuelto'];
 let yo = null, todos = [], filtro = 'Todos', sel = null, timer = null;
 
-async function entrar() {
+function limpiar() {
+  clearInterval(timer); sel = null; todos = [];
+  $('#lista').innerHTML = ''; $('#filtros').innerHTML = '';
+  $('#der').innerHTML = '<p class="vacio">Elige un reclamo de la lista para ver el detalle.</p>';
+}
+
+// tras = true cuando la persona acaba de escribir su usuario y contraseña
+async function entrar(tras) {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return ver('login');
+  if (!session) { limpiar(); return ver('login'); }
   const { data: p } = await sb.from('perfiles').select('nombre,rol,area').eq('id', session.user.id).maybeSingle();
-  const fuera = async t => { await sb.auth.signOut(); ver('login'); aviso($('#err'), t); };
+  const fuera = async t => { if (tras) await sb.auth.signOut(); limpiar(); ver('login'); aviso($('#err'), t); };
   if (!p) return fuera('Tu usuario no tiene perfil. Avisa al administrador.');
-  if (p.rol === 'vendedor') { location.replace('index.html'); return; }
+  if (p.rol === 'vendedor') return fuera(tras ? 'Este usuario es de vendedor. Usa el botón Inicio de Vendedor.' : 'Tienes una sesión de vendedor abierta. Entra con un usuario de área o usa Inicio de Vendedor.');
   if (p.rol !== 'area' || !p.area) return fuera('Tu usuario no tiene un área asignada. Avisa al administrador.');
   yo = { id: session.user.id, nombre: p.nombre, area: p.area };
   $('#quien').textContent = p.nombre;
@@ -141,13 +148,9 @@ $('#fl').onsubmit = async e => {
   const u = $('#u').value.trim().toLowerCase().replace(/\s+/g, '');
   const { error } = await sb.auth.signInWithPassword({ email: u.includes('@') ? u : u + DOMINIO, password: $('#p').value });
   if (error) return aviso($('#err'), 'Usuario o contraseña incorrectos.');
-  $('#p').value = ''; entrar();
+  $('#p').value = ''; entrar(true);
 };
-$('#salir').onclick = async () => {
-  clearInterval(timer); sel = null; todos = [];
-  $('#der').innerHTML = '<p class="vacio">Elige un reclamo de la lista para ver el detalle.</p>';
-  await sb.auth.signOut(); ver('login');
-};
+$('#salir').onclick = async () => { limpiar(); await sb.auth.signOut(); ver('login'); };
 
 async function cargarLista() {
   const { data, error } = await sb.from('reclamos')
@@ -241,6 +244,7 @@ $('#der').addEventListener('submit', async e => {
 });
 
 entrar();
+addEventListener('pageshow', e => { if (e.persisted) entrar(); });
 </script>
 </body>
 </html>

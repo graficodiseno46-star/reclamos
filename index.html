@@ -158,7 +158,7 @@ let yo = null;
 
 async function entrar() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return ver('login');
+  if (!session) { $('#lista').innerHTML = ''; return ver('login'); }
   const { data: p } = await sb.from('perfiles').select('nombre,rol').eq('id', session.user.id).maybeSingle();
   const salirCon = async t => { await sb.auth.signOut(); ver('login'); aviso($('#err'), t); };
   if (!p) return salirCon('Tu usuario no tiene perfil. Avisa al administrador.');
@@ -289,6 +289,7 @@ $('#lista').addEventListener('submit', async e => {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 entrar();
+addEventListener('pageshow', e => { if (e.persisted) entrar(); });
 </script>
 </body>
 </html>
