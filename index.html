@@ -18,8 +18,10 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .irotro{position:fixed;right:1rem;bottom:calc(clamp(44px,8vw,90px) + 14px + env(safe-area-inset-bottom));z-index:2;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:.7rem 1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.3);border:2px solid var(--tag)}
 .irotro:hover{filter:brightness(1.2)}
 .foto img{max-width:100%;max-height:340px;border-radius:8px;margin:.3rem 0 .6rem;display:block}
-#prev{max-width:100%;max-height:200px;border-radius:8px;margin-top:.5rem;display:block}
-input[type=file]{padding:.55rem}
+#prev{max-width:100%;max-height:200px;border-radius:8px;margin-top:.6rem;display:block}
+.fotos{display:flex;gap:.6rem}
+.fotos .btn{margin-top:0;flex:1;width:auto}
+.quitar{background:none;border:0;color:var(--bad);font-weight:700;padding:.5rem 0}
 .hero{background:var(--brand);color:#fff;text-align:center;padding:calc(1.4rem + env(safe-area-inset-top)) 1rem 1.6rem}
 .hero img{width:150px;height:auto}
 .hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
@@ -104,9 +106,17 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
       <input id="lote" name="lote" required maxlength="60">
       <label for="descripcion">Descripción del problema</label>
       <textarea id="descripcion" name="descripcion" required maxlength="2000"></textarea>
-      <label for="foto">Foto del problema (opcional)</label>
-      <input id="foto" name="foto" type="file" accept="image/*">
-      <img id="prev" alt="Vista previa de la foto" hidden>
+      <label>Foto del problema (opcional)</label>
+      <div class="fotos">
+        <button type="button" class="btn sec" id="bcam">Sacar foto</button>
+        <button type="button" class="btn sec" id="bgal">Adjuntar foto</button>
+      </div>
+      <input id="fcam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fgal" type="file" accept="image/*" hidden>
+      <div id="pv" hidden>
+        <img id="prev" alt="Vista previa de la foto">
+        <button type="button" id="quitar" class="quitar">Quitar foto</button>
+      </div>
       <label for="area">Enviar a</label>
       <select id="area" name="area" required>
         <option value="" disabled selected>Elige un área</option>
@@ -180,7 +190,7 @@ $('#fr').onsubmit = async e => {
   const b = e.target.querySelector('[type=submit]'); b.disabled = true;
   const f = new FormData(e.target);
   let ruta = null;
-  const archivo = $('#foto').files[0];
+  const archivo = fotoArchivo;
   if (archivo) {
     try {
       ruta = yo.id + '/' + crypto.randomUUID() + '.jpg';
@@ -199,7 +209,7 @@ $('#fr').onsubmit = async e => {
 $('#copiar').onclick = async e => {
   try { await navigator.clipboard.writeText($('#cod').textContent); e.target.textContent = 'Código copiado'; } catch { e.target.textContent = 'Copia el código a mano'; }
 };
-$('#otro').onclick = () => { $('#fr').reset(); $('#prev').hidden = true; $('#fr').hidden = false; $('#ok').hidden = true; $('#copiar').textContent = 'Copiar código'; };
+$('#otro').onclick = () => { $('#fr').reset(); ponerFoto(null); $('#fr').hidden = false; $('#ok').hidden = true; $('#copiar').textContent = 'Copiar código'; };
 
 async function reducir(file) {
   const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
@@ -210,11 +220,18 @@ async function reducir(file) {
   URL.revokeObjectURL(img.src);
   return new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
 }
-$('#foto').onchange = e => {
-  const f = e.target.files[0], p = $('#prev');
-  if (!f) { p.hidden = true; return; }
-  p.src = URL.createObjectURL(f); p.hidden = false;
-};
+let fotoArchivo = null;
+function ponerFoto(f) {
+  const p = $('#prev');
+  if (p.dataset.url) URL.revokeObjectURL(p.dataset.url);
+  fotoArchivo = f || null;
+  if (!f) { $('#pv').hidden = true; p.removeAttribute('src'); p.dataset.url = ''; return; }
+  p.dataset.url = URL.createObjectURL(f); p.src = p.dataset.url; $('#pv').hidden = false;
+}
+$('#bcam').onclick = () => $('#fcam').click();
+$('#bgal').onclick = () => $('#fgal').click();
+$('#fcam').onchange = $('#fgal').onchange = e => { ponerFoto(e.target.files[0]); e.target.value = ''; };
+$('#quitar').onclick = () => ponerFoto(null);
 async function fotoVer(li) {
   const ruta = li.dataset.foto, d = li.querySelector('.foto');
   if (!ruta || d.firstChild) return;
