@@ -12,6 +12,8 @@
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:0 0 calc(90px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 .wrap{max-width:520px;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:1rem auto;width:calc(100% - 1.5rem)}
+.card input,.card select,.card textarea{background:var(--bg)}
 h3{margin:1.1rem 0 .4rem;font-size:1.05rem}
 .mut,.sub{color:var(--mut);font-size:.9rem}
 label{display:block;font-weight:600;margin:.9rem 0 .3rem}
@@ -28,7 +30,7 @@ button{font:inherit;cursor:pointer}
 .hero img{width:150px;height:auto}
 .hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
 .hero p{margin:0;opacity:.92}
-.ondas{position:fixed;left:0;right:0;bottom:0;height:clamp(44px,5vw,64px);background:url(ondas-panel.png) repeat-x left bottom;background-size:auto 100%;pointer-events:none;z-index:1}
+.ondas{position:fixed;left:0;right:0;bottom:0;height:clamp(44px,5vw,64px);background:url(ondas-panel.png) repeat-x left bottom;background-size:auto 100%;pointer-events:none;z-index:-1}
 header{display:flex;align-items:center;gap:1rem;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;background:var(--brand);color:#fff}
 header img{height:46px;width:auto}
 header strong{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -60,7 +62,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
 .m small{color:var(--mut)}
 .resp{display:flex;gap:.5rem;margin-top:.6rem}
 .resp button{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:0 1rem;font-weight:700;white-space:nowrap}
-.vacio{padding:1rem;color:var(--mut);background:none;border:0}
+.vacio{padding:1rem;color:var(--mut)}
 .volver{display:none;background:none;border:0;color:var(--pri);font-weight:700;padding:0 0 .6rem}
 #estmsg{margin-left:.6rem;color:var(--mut);font-size:.9rem}
 @media(max-width:800px){.cols{grid-template-columns:1fr}.cols.ver .izq{display:none}.cols:not(.ver) .der{display:none}.volver{display:block}#lista{max-height:none}}
@@ -74,7 +76,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
     <h1>Panel de reclamos</h1>
     <p>Entra con tu usuario o correo para ver los reclamos de tu área.</p>
   </div>
-  <main class="wrap">
+  <main class="wrap card">
     <form id="fl">
       <label for="u">Usuario o correo</label>
       <input id="u" autocomplete="username" autocapitalize="none" required>
@@ -83,7 +85,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
       <button class="btn" type="submit">Entrar</button>
       <p id="err" class="err" role="alert" hidden></p>
     </form>
-    <p class="vtag">versión 3</p>
+    <p class="vtag">Plataforma de Reclamos · v0.4</p>
   </main>
   <a class="irotro" href="index.html">Inicio de Vendedor</a>
 </div>
