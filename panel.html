@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel de reclamos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--bg:#eef2f5;--card:#fff;--line:#d5dce2;--pri:#174094;--brand:#0b2457;--on:#fff;--tag:#ffe600;--tagink:#2b2100;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf1;--mut:#9aa7b3;--bg:#0f161d;--card:#18222c;--line:#2b3946;--pri:#6aa6e8;--on:#0b1620;--bad:#ff8a80;--brand:#08183b}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:0 0 calc(90px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:1rem}
+h3{margin:1.1rem 0 .4rem;font-size:1.05rem}
+.mut,.sub{color:var(--mut);font-size:.9rem}
+label{display:block;font-weight:600;margin:.9rem 0 .3rem}
+input,select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:.8rem 1.1rem;font-weight:700;width:100%;margin-top:1.2rem}
+.err{color:var(--bad);font-weight:600;margin:.8rem 0 0}
+.hero{background:var(--brand);color:#fff;text-align:center;padding:calc(1.4rem + env(safe-area-inset-top)) 1rem 1.6rem}
+.hero img{width:150px;height:auto}
+.hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
+.hero p{margin:0;opacity:.92}
+.ondas{position:fixed;left:0;right:0;bottom:0;height:clamp(44px,5vw,64px);background:url(ondas-panel.png) repeat-x left bottom;background-size:auto 100%;pointer-events:none;z-index:1}
+header{display:flex;align-items:center;gap:1rem;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;background:var(--brand);color:#fff}
+header img{height:46px;width:auto}
+header strong{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.area{background:var(--tag);color:var(--tagink);font-weight:700;border-radius:99px;padding:.25rem .8rem;white-space:nowrap}
+header button{background:none;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:.4rem .8rem;color:#fff;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:1rem;max-width:1180px;margin:1rem auto;padding:0 1rem}
+.izq,.der{min-width:0}
+.der{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem;align-self:start}
+.filtros{display:flex;gap:.4rem;flex-wrap:wrap}
+.filtros button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:.35rem .8rem;font-weight:600;font-size:.9rem}
+.filtros button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+ul{list-style:none;margin:0;padding:0}
+#lista{max-height:calc(100vh - 300px);overflow:auto;margin-top:.5rem;padding-bottom:.3rem}
+li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:.6rem;overflow:hidden}
+.fila{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;width:100%;text-align:left;background:none;border:0;color:inherit;padding:.75rem .8rem}
+.fila.sel{box-shadow:inset 5px 0 0 var(--pri)}
+.cod2{font:700 1rem ui-monospace,Menlo,Consolas,monospace}
+.sub{grid-column:1/-1}
+.est{justify-self:end;font-size:.8rem;font-weight:700;padding:.15rem .55rem;border-radius:99px;background:var(--line)}
+.e-Nuevo{background:var(--tag);color:var(--tagink)}
+.e-Resuelto{background:#2e7d4f;color:#fff}
+.e-Enproceso{background:#f58220;color:#2b1500}
+.cod{display:inline-block;background:var(--tag);color:var(--tagink);font:700 1.3rem/1 ui-monospace,Menlo,Consolas,monospace;padding:.8rem .9rem;border-radius:6px;outline:2px dashed rgba(0,0,0,.35);outline-offset:-6px;letter-spacing:.03em}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;margin:.9rem 0}
+.datos dt{color:var(--mut)}.datos dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.desc{background:var(--bg);border-radius:8px;padding:.7rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.m{margin:.5rem 0;padding:.5rem .7rem;border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.m.mio{background:color-mix(in srgb,var(--pri) 15%,var(--card))}
+.m small{color:var(--mut)}
+.resp{display:flex;gap:.5rem;margin-top:.6rem}
+.resp button{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:0 1rem;font-weight:700;white-space:nowrap}
+.vacio{padding:1rem;color:var(--mut);background:none;border:0}
+.volver{display:none;background:none;border:0;color:var(--pri);font-weight:700;padding:0 0 .6rem}
+#estmsg{margin-left:.6rem;color:var(--mut);font-size:.9rem}
+@media(max-width:800px){.cols{grid-template-columns:1fr}.cols.ver .izq{display:none}.cols:not(.ver) .der{display:none}.volver{display:block}#lista{max-height:none}}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="hero">
+    <img src="logo.png" alt="Amanecer Pinturas">
+    <h1>Panel de reclamos</h1>
+    <p>Entra con tu usuario para ver los reclamos de tu área.</p>
+  </div>
+  <main class="wrap">
+    <form id="fl">
+      <label for="u">Usuario</label>
+      <input id="u" autocomplete="username" autocapitalize="none" required>
+      <label for="p">Contraseña</label>
+      <input id="p" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+      <p id="err" class="err" role="alert" hidden></p>
+    </form>
+  </main>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <img src="logo.png" alt="Amanecer Pinturas">
+    <strong id="quien"></strong>
+    <span class="area" id="areaTag"></span>
+    <button id="salir">Salir</button>
+  </header>
+  <div class="cols" id="cols">
+    <aside class="izq">
+      <div class="filtros" id="filtros"></div>
+      <ul id="lista"></ul>
+    </aside>
+    <section class="der" id="der"><p class="vacio">Elige un reclamo de la lista para ver el detalle.</p></section>
+  </div>
+</div>
+
+<div class="ondas" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://jypnewymysbfaljtjavq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_lujqDDHzAzzDF3XS_meSMg_3P0aHVhB';
+const DOMINIO = '@reclamos.app';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha = d => new Date(d).toLocaleString('es-PY', {dateStyle:'short', timeStyle:'short'});
+const aviso = (el, t) => { el.textContent = t; el.hidden = !t; };
+const ver = v => { $('#login').hidden = v !== 'login'; $('#app').hidden = v !== 'app'; };
+const ESTADOS = ['Nuevo', 'En proceso', 'Resuelto'];
+let yo = null, todos = [], filtro = 'Todos', sel = null, timer = null;
+
+async function entrar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return ver('login');
+  const { data: p } = await sb.from('perfiles').select('nombre,rol,area').eq('id', session.user.id).maybeSingle();
+  const fuera = async t => { await sb.auth.signOut(); ver('login'); aviso($('#err'), t); };
+  if (!p) return fuera('Tu usuario no tiene perfil. Avisa al administrador.');
+  if (p.rol !== 'area' || !p.area) return fuera('Este usuario es de vendedor. Entra desde la app de vendedores.');
+  yo = { id: session.user.id, nombre: p.nombre, area: p.area };
+  $('#quien').textContent = p.nombre;
+  $('#areaTag').textContent = 'Área: ' + p.area;
+  ver('app');
+  await cargarLista();
+  clearInterval(timer);
+  timer = setInterval(() => { cargarLista(); if (sel) cargarHilo(); }, 30000);
+}
+
+$('#fl').onsubmit = async e => {
+  e.preventDefault(); aviso($('#err'), '');
+  const u = $('#u').value.trim().toLowerCase().replace(/\s+/g, '');
+  const { error } = await sb.auth.signInWithPassword({ email: u + DOMINIO, password: $('#p').value });
+  if (error) return aviso($('#err'), 'Usuario o contraseña incorrectos.');
+  $('#p').value = ''; entrar();
+};
+$('#salir').onclick = async () => {
+  clearInterval(timer); sel = null; todos = [];
+  $('#der').innerHTML = '<p class="vacio">Elige un reclamo de la lista para ver el detalle.</p>';
+  await sb.auth.signOut(); ver('login');
+};
+
+async function cargarLista() {
+  const { data, error } = await sb.from('reclamos')
+    .select('id,codigo,producto,presentacion,lote,descripcion,estado,created_at,perfiles(nombre)')
+    .order('created_at', { ascending: false });
+  if (error) { $('#lista').innerHTML = '<li class="vacio">No se pudieron cargar los reclamos.</li>'; return; }
+  todos = data; pintar();
+}
+
+function pintar() {
+  const n = e => e === 'Todos' ? todos.length : todos.filter(r => r.estado === e).length;
+  $('#filtros').innerHTML = ['Todos', ...ESTADOS].map(e =>
+    `<button data-f="${e}" class="${e === filtro ? 'on' : ''}">${e} (${n(e)})</button>`).join('');
+  const v = todos.filter(r => filtro === 'Todos' || r.estado === filtro);
+  $('#lista').innerHTML = v.length ? v.map(r => `<li><button class="fila ${r.id === sel ? 'sel' : ''}" data-id="${r.id}">
+    <span class="cod2">${esc(r.codigo)}</span>
+    <span class="est e-${esc(r.estado.replace(/\s/g, ''))}">${esc(r.estado)}</span>
+    <span class="sub"><b>${esc(r.producto)}</b>, ${esc(r.presentacion)}, lote ${esc(r.lote)}</span>
+    <span class="sub">${esc(r.perfiles?.nombre)}, ${fecha(r.created_at)}</span></button></li>`).join('')
+    : '<li class="vacio">No hay reclamos en esta vista.</li>';
+}
+
+$('#filtros').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  filtro = b.dataset.f; pintar();
+});
+$('#lista').addEventListener('click', e => {
+  const b = e.target.closest('.fila'); if (!b) return;
+  sel = +b.dataset.id; $('#cols').classList.add('ver'); pintar(); detalle();
+});
+
+function detalle() {
+  const r = todos.find(x => x.id === sel); if (!r) return;
+  $('#der').innerHTML = `
+    <button class="volver" id="volver">‹ Volver a la lista</button>
+    <div class="cod">${esc(r.codigo)}</div>
+    <dl class="datos">
+      <dt>Fecha</dt><dd>${fecha(r.created_at)}</dd>
+      <dt>Vendedor</dt><dd>${esc(r.perfiles?.nombre)}</dd>
+      <dt>Producto</dt><dd>${esc(r.producto)}</dd>
+      <dt>Presentación</dt><dd>${esc(r.presentacion)}</dd>
+      <dt>Lote</dt><dd>${esc(r.lote)}</dd>
+    </dl>
+    <div class="desc">${esc(r.descripcion)}</div>
+    <h3>Estado</h3>
+    <select id="est" aria-label="Estado del reclamo" style="max-width:220px">
+      ${ESTADOS.map(s => `<option ${s === r.estado ? 'selected' : ''}>${s}</option>`).join('')}
+    </select><span id="estmsg" role="status"></span>
+    <h3>Mensajes con el vendedor</h3>
+    <div class="hilo"></div>
+    <form class="resp"><input placeholder="Escribe tu respuesta" required maxlength="1000" aria-label="Respuesta"><button>Enviar respuesta</button></form>`;
+  cargarHilo();
+}
+
+async function cargarHilo() {
+  const h = $('#der .hilo'); if (!h) return;
+  const id = sel;
+  const { data, error } = await sb.from('mensajes')
+    .select('texto,created_at,autor_id,perfiles(nombre)')
+    .eq('reclamo_id', id).order('created_at');
+  if (id !== sel) return;
+  if (error) { h.textContent = 'No se pudieron cargar los mensajes.'; return; }
+  h.innerHTML = data.length ? data.map(m => `<div class="m ${m.autor_id === yo.id ? 'mio' : ''}">
+    <b>${esc(m.autor_id === yo.id ? 'Tú' : m.perfiles?.nombre)}</b> <small>${fecha(m.created_at)}</small><br>${esc(m.texto)}</div>`).join('')
+    : '<p class="sub">Aún no hay mensajes. Escribe la primera respuesta.</p>';
+}
+
+$('#der').addEventListener('click', e => {
+  if (e.target.id === 'volver') $('#cols').classList.remove('ver');
+});
+$('#der').addEventListener('change', async e => {
+  if (e.target.id !== 'est') return;
+  const r = todos.find(x => x.id === sel), m = $('#estmsg');
+  const { error } = await sb.from('reclamos').update({ estado: e.target.value }).eq('id', sel);
+  if (error) { e.target.value = r.estado; m.textContent = 'No se pudo cambiar el estado.'; return; }
+  r.estado = e.target.value; m.textContent = 'Estado guardado.'; pintar();
+});
+$('#der').addEventListener('submit', async e => {
+  e.preventDefault();
+  const i = e.target.querySelector('input'), t = i.value.trim(); if (!t) return;
+  const { error } = await sb.from('mensajes').insert({ reclamo_id: sel, texto: t });
+  if (!error) { i.value = ''; cargarHilo(); }
+});
+
+entrar();
+</script>
+</body>
+</html>
