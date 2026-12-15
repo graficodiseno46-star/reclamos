@@ -25,6 +25,9 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .fotos .btn{margin-top:0;flex:1;width:auto}
 .quitar{background:none;border:0;color:var(--bad);font-weight:700;padding:.5rem 0}
 .vtag{text-align:center;color:var(--mut);font-size:.75rem;margin:1.5rem 0 0}
+.barra{background:var(--tag);color:var(--tagink);padding:.55rem 1rem;text-align:center;font-weight:600;cursor:pointer}
+.barra button{margin-left:.6rem;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:.35rem .9rem;font-weight:700}
+.badge{background:var(--tag);color:var(--tagink);border-radius:99px;padding:0 .5rem;font-size:.8rem;margin-left:.3rem}
 .hero{background:var(--brand);color:#fff;text-align:center;padding:calc(1.4rem + env(safe-area-inset-top)) 1rem 1.6rem}
 .hero img{width:150px;height:auto}
 .hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
@@ -85,16 +88,17 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
     <button class="btn" type="submit">Entrar</button>
     <p id="err" class="err" role="alert" hidden></p>
   </form>
-  <p class="vtag">Plataforma de Reclamos · v0.4</p>
+  <p class="vtag">Plataforma de Reclamos · v0.5</p>
 </main>
 <a class="irotro" href="panel.html">Inicio de Área</a>
 </div>
 
 <div id="app" hidden>
-  <header><img src="logo.png" alt="Amanecer Pinturas"><strong id="quien"></strong><button id="salir">Salir</button></header>
+  <header><img src="logo.png" alt="Amanecer Pinturas"><strong id="quien"></strong><button id="avisos" type="button">Avisos: no</button><button id="salir">Salir</button></header>
+  <div id="barra" class="barra" hidden></div>
   <nav>
     <button data-t="nuevo" class="on">Nuevo reclamo</button>
-    <button data-t="mis">Mis reclamos</button>
+    <button data-t="mis">Mis reclamos <span id="nbadge" class="badge" hidden></span></button>
   </nav>
 
   <section id="nuevo" class="wrap card">
@@ -165,9 +169,116 @@ async function cerrarSesion() {
   Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
 }
 
+let timer = null, estados = null, novs = 0;
+async function baseNovedades() {
+  const [r, m] = await Promise.all([
+    sb.from('reclamos').select('id,estado'),
+    sb.from('mensajes').select('id').order('id', { ascending: false }).limit(1)]);
+  estados = new Map((r.data || []).map(x => [x.id, x.estado]));
+  ultM = m.data?.[0]?.id || 0;
+}
+const textoEstado = e => e === 'En proceso' ? 'está en proceso' : e === 'Resuelto' ? 'está resuelto' : 'volvió a estado Nuevo';
+function actualizarEstado(id, estado) {
+  const li = document.querySelector('#lista li[data-id="' + id + '"]'); if (!li) return;
+  const c = li.querySelector('.est'); c.textContent = estado; c.className = 'est e-' + estado.replace(/\s/g, '');
+}
+async function revisar() {
+  if (ocupado || !yo || !estados) return; ocupado = true;
+  try {
+    const [r, m] = await Promise.all([
+      sb.from('reclamos').select('id,codigo,estado'),
+      sb.from('mensajes').select('id,reclamo_id,autor_id,texto,perfiles(nombre,area),reclamos(codigo)').gt('id', ultM).order('id')]);
+    if (r.error || m.error) return;
+    const cambios = r.data.filter(x => estados.has(x.id) && estados.get(x.id) !== x.estado);
+    r.data.forEach(x => estados.set(x.id, x.estado));
+    const nm = m.data, ajenos = nm.filter(x => x.autor_id !== yo.id);
+    if (nm.length) ultM = nm[nm.length - 1].id;
+    cambios.forEach(x => actualizarEstado(x.id, x.estado));
+    if (cambios.length) {
+      const x = cambios[cambios.length - 1];
+      sonido('mensaje');
+      notificar('Reclamo ' + x.codigo, 'Tu reclamo ' + x.codigo + ' ' + textoEstado(x.estado), 'estado-' + x.id);
+    }
+    if (ajenos.length) {
+      const x = ajenos[ajenos.length - 1];
+      sonido('mensaje');
+      notificar('Tienes un mensaje del área de ' + (x.perfiles?.area || x.perfiles?.nombre || 'un área'), (x.reclamos?.codigo || '') + ': ' + x.texto.slice(0, 100), 'msg-' + x.reclamo_id);
+    }
+    const n = cambios.length + ajenos.length;
+    if (n && $('#mis').hidden) { novs += n; const b = $('#nbadge'); b.textContent = novs; b.hidden = false; }
+    document.querySelectorAll('#lista li').forEach(li => {
+      if (!li.querySelector('.det').hidden && nm.some(y => y.reclamo_id === +li.dataset.id)) hilo(li);
+    });
+  } finally { ocupado = false; }
+}
+
+// ===== Avisos: sonido, notificación y contador en el título =====
+let audioCtx = null, canal = null, ocupado = false, pend = 0, ultR = 0, ultM = 0;
+const tituloBase = document.title;
+const avisosOn = () => localStorage.getItem('avisos') === '1';
+function audio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { audioCtx = new AC(); audioCtx.onstatechange = pintarAvisos; }
+  }
+  return audioCtx;
+}
+function sonido(tipo) {
+  if (!avisosOn()) return;
+  try {
+    const a = audio(); if (!a) return;
+    if (a.state === 'suspended') a.resume();
+    (tipo === 'reclamo' ? [660, 880, 1100] : [880, 660]).forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.16;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.16);
+    });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+async function notificar(titulo, texto, tag) {
+  if (!avisosOn() || !document.hidden) return;
+  pend++; document.title = '(' + pend + ') ' + tituloBase;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const op = { body: texto, icon: 'icon-192.png', badge: 'icon-192.png', tag };
+  try { const r = await navigator.serviceWorker.getRegistration(); if (r) return r.showNotification(titulo, op); } catch (e) {}
+  try { new Notification(titulo, op); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pend = 0; document.title = tituloBase; } });
+function pintarAvisos() {
+  const btn = $('#avisos'), bar = $('#barra'); if (!btn || !bar) return;
+  btn.textContent = 'Avisos: ' + (avisosOn() ? 'sí' : 'no');
+  if (!avisosOn()) { bar.innerHTML = 'Activa los avisos para oír un sonido y recibir notificaciones. <button type="button" id="actAvisos">Activar</button>'; bar.hidden = false; }
+  else if (!audioCtx || audioCtx.state !== 'running') { bar.textContent = 'Toca aquí para activar el sonido de los avisos.'; bar.hidden = false; }
+  else bar.hidden = true;
+}
+async function alternarAvisos() {
+  if (avisosOn()) localStorage.setItem('avisos', '0');
+  else {
+    localStorage.setItem('avisos', '1');
+    const a = audio(); if (a && a.state === 'suspended') await a.resume();
+    if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+    sonido('mensaje');
+  }
+  pintarAvisos();
+}
+$('#avisos').onclick = alternarAvisos;
+$('#barra').onclick = e => { if (e.target.id === 'actAvisos') alternarAvisos(); };
+document.addEventListener('click', () => { const a = audio(); if (a && a.state === 'suspended') a.resume(); pintarAvisos(); });
+function detener() { clearInterval(timer); if (canal) { sb.removeChannel(canal); canal = null; } }
+function suscribir(token, eventos) {
+  detener();
+  try {
+    sb.realtime.setAuth(token);
+    canal = eventos.reduce((c, [ev, tabla]) => c.on('postgres_changes', { event: ev, schema: 'public', table: tabla }, () => revisar()), sb.channel('avisos-' + yo.id)).subscribe();
+  } catch (e) {}
+}
 async function entrar() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { $('#lista').innerHTML = ''; return ver('login'); }
+  if (!session) { detener(); $('#lista').innerHTML = ''; return ver('login'); }
   const { data: p } = await sb.from('perfiles').select('nombre,rol').eq('id', session.user.id).maybeSingle();
   const salirCon = async t => { await cerrarSesion(); ver('login'); aviso($('#err'), t); };
   if (!p) return salirCon('Tu usuario no tiene perfil. Avisa al administrador.');
@@ -175,7 +286,10 @@ async function entrar() {
   if (p.rol !== 'vendedor') return salirCon('Tu usuario no tiene un rol válido. Avisa al administrador.');
   yo = { id: session.user.id, nombre: p.nombre };
   $('#quien').textContent = p.nombre;
-  ver('app');
+  ver('app'); pintarAvisos();
+  await baseNovedades();
+  suscribir(session.access_token, [['INSERT', 'mensajes'], ['UPDATE', 'reclamos']]);
+  timer = setInterval(revisar, 30000);
 }
 
 $('#fl').onsubmit = async e => {
@@ -185,14 +299,14 @@ $('#fl').onsubmit = async e => {
   if (error) return aviso($('#err'), 'Usuario o contraseña incorrectos.');
   $('#p').value = ''; entrar();
 };
-$('#salir').onclick = async () => { await cerrarSesion(); yo = null; $('#lista').innerHTML = ''; ver('login'); };
+$('#salir').onclick = async () => { detener(); estados = null; await cerrarSesion(); yo = null; $('#lista').innerHTML = ''; ver('login'); };
 $('.irotro').onclick = async e => { e.preventDefault(); await cerrarSesion(); location.href = 'panel.html'; };
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   $('#nuevo').hidden = b.dataset.t !== 'nuevo';
   $('#mis').hidden = b.dataset.t !== 'mis';
-  if (b.dataset.t === 'mis') cargar();
+  if (b.dataset.t === 'mis') { novs = 0; $('#nbadge').hidden = true; cargar(); }
 });
 
 $('#fr').onsubmit = async e => {
