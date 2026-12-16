@@ -28,6 +28,15 @@ button{font:inherit;cursor:pointer}
 .vtag{text-align:center;color:var(--mut);font-size:.75rem;margin:1.5rem 0 0}
 .barra{background:var(--tag);color:var(--tagink);padding:.55rem 1rem;text-align:center;font-weight:600;cursor:pointer}
 .barra button{margin-left:.6rem;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:.35rem .9rem;font-weight:700}
+.tabsM{display:flex;gap:.5rem;max-width:1180px;margin:1rem auto 0;padding:0 1rem}
+.tabsM button{padding:.55rem 1.2rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.tabsM button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.badge{background:var(--tag);color:var(--tagink);border-radius:99px;padding:0 .5rem;font-size:.8rem;margin-left:.3rem}
+.clase{display:inline-block;font-size:.8rem;font-weight:700;padding:.1rem .55rem;border-radius:99px}
+.cl-A{background:#2e7d4f;color:#fff}.cl-B{background:var(--tag);color:var(--tagink)}.cl-C{background:var(--line);color:var(--ink)}
+.cl-N{background:transparent;border:1px dashed var(--mut);color:var(--ink)}
+.est.e-Nueva{background:var(--tag);color:var(--tagink)}
+.est.e-Entregada{background:#2e7d4f;color:#fff}
 .hero{background:var(--brand);color:#fff;text-align:center;padding:calc(1.4rem + env(safe-area-inset-top)) 1rem 1.6rem}
 .hero img{width:150px;height:auto}
 .hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
@@ -45,7 +54,7 @@ header button{background:none;border:1px solid rgba(255,255,255,.55);border-radi
 .filtros button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:.35rem .8rem;font-weight:600;font-size:.9rem}
 .filtros button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
 ul{list-style:none;margin:0;padding:0}
-#lista{max-height:calc(100vh - 300px);overflow:auto;margin-top:.5rem;padding-bottom:.3rem}
+#lista,#listaS{max-height:calc(100vh - 300px);overflow:auto;margin-top:.5rem;padding-bottom:.3rem}
 li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:.6rem;overflow:hidden}
 .fila{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;width:100%;text-align:left;background:none;border:0;color:inherit;padding:.75rem .8rem}
 .fila.sel{box-shadow:inset 5px 0 0 var(--pri)}
@@ -67,7 +76,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
 .vacio{padding:1rem;color:var(--mut)}
 .volver{display:none;background:none;border:0;color:var(--pri);font-weight:700;padding:0 0 .6rem}
 #estmsg{margin-left:.6rem;color:var(--mut);font-size:.9rem}
-@media(max-width:800px){.cols{grid-template-columns:1fr}.cols.ver .izq{display:none}.cols:not(.ver) .der{display:none}.volver{display:block}#lista{max-height:none}}
+@media(max-width:800px){.cols{grid-template-columns:1fr}.cols.ver .izq{display:none}.cols:not(.ver) .der{display:none}.volver{display:block}#lista,#listaS{max-height:none}}
 </style>
 </head>
 <body>
@@ -87,7 +96,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
       <button class="btn" type="submit">Entrar</button>
       <p id="err" class="err" role="alert" hidden></p>
     </form>
-    <p class="vtag">Plataforma de Reclamos · v0.5</p>
+    <p class="vtag">Plataforma de Reclamos · v0.7</p>
   </main>
   <a class="irotro" href="index.html">Inicio de Vendedor</a>
 </div>
@@ -101,12 +110,23 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
     <button id="salir">Salir</button>
   </header>
   <div id="barra" class="barra" hidden></div>
+  <div id="tabsM" class="tabsM" hidden>
+    <button type="button" data-v="rec" class="on">Reclamos</button>
+    <button type="button" data-v="sol">Solicitudes <span id="nbS" class="badge" hidden></span></button>
+  </div>
   <div class="cols" id="cols">
     <aside class="izq">
       <div class="filtros" id="filtros"></div>
       <ul id="lista"></ul>
     </aside>
     <section class="der" id="der"><p class="vacio">Elige un reclamo de la lista para ver el detalle.</p></section>
+  </div>
+  <div class="cols" id="colsS" hidden>
+    <aside class="izq">
+      <div class="filtros" id="filtrosS"></div>
+      <ul id="listaS"></ul>
+    </aside>
+    <section class="der" id="derS"><p class="vacio">Elige una solicitud de la lista para ver el detalle.</p></section>
   </div>
 </div>
 
@@ -133,7 +153,9 @@ async function cerrarSesion() {
 let yo = null, todos = [], filtro = 'Todos', sel = null, timer = null;
 
 function limpiar() {
-  detener(); sel = null; todos = [];
+  detener(); sel = null; todos = []; sTodas = []; sSel = null; vista = 'rec';
+  $('#listaS').innerHTML = ''; $('#filtrosS').innerHTML = ''; $('#tabsM').hidden = true;
+  $('#derS').innerHTML = '<p class="vacio">Elige una solicitud de la lista para ver el detalle.</p>';
   $('#lista').innerHTML = ''; $('#filtros').innerHTML = '';
   $('#der').innerHTML = '<p class="vacio">Elige un reclamo de la lista para ver el detalle.</p>';
 }
@@ -203,17 +225,25 @@ function suscribir(token, eventos) {
   } catch (e) {}
 }
 async function baseNovedades() {
-  const [r, m] = await Promise.all([
+  const q = [
     sb.from('reclamos').select('id').order('id', { ascending: false }).limit(1),
-    sb.from('mensajes').select('id').order('id', { ascending: false }).limit(1)]);
+    sb.from('mensajes').select('id').order('id', { ascending: false }).limit(1)];
+  if (esMkt()) q.push(
+    sb.from('solicitudes').select('id').order('id', { ascending: false }).limit(1),
+    sb.from('mensajes_sol').select('id').order('id', { ascending: false }).limit(1));
+  const [r, m, s, ms] = await Promise.all(q);
   ultR = r.data?.[0]?.id || 0; ultM = m.data?.[0]?.id || 0;
+  ultS = s?.data?.[0]?.id || 0; ultMS = ms?.data?.[0]?.id || 0;
 }
 async function revisar() {
   if (ocupado || !yo) return; ocupado = true;
   try {
-    const [r, m] = await Promise.all([
+    const mk = esMkt();
+    const [r, m, s, ms] = await Promise.all([
       sb.from('reclamos').select('id,codigo,producto,presentacion,perfiles(nombre)').gt('id', ultR).order('id'),
-      sb.from('mensajes').select('id,reclamo_id,autor_id,texto,perfiles(nombre),reclamos(codigo)').gt('id', ultM).order('id')]);
+      sb.from('mensajes').select('id,reclamo_id,autor_id,texto,perfiles(nombre),reclamos(codigo)').gt('id', ultM).order('id'),
+      mk ? sb.from('solicitudes').select('id,codigo,tipo,cliente_nombre,clase,perfiles(nombre)').gt('id', ultS).order('id') : { data: [] },
+      mk ? sb.from('mensajes_sol').select('id,solicitud_id,autor_id,texto,perfiles(nombre),solicitudes(codigo)').gt('id', ultMS).order('id') : { data: [] }]);
     if (r.error || m.error) return;
     const nr = r.data, nm = m.data, ajenos = nm.filter(x => x.autor_id !== yo.id);
     if (nr.length) ultR = nr[nr.length - 1].id;
@@ -230,8 +260,118 @@ async function revisar() {
       notificar('Mensaje de ' + (x.perfiles?.nombre || 'vendedor') + ' en ' + (x.reclamos?.codigo || 'un reclamo'), x.texto.slice(0, 100), 'mensaje');
     }
     if (nr.length || nm.length) { await cargarLista(); if (sel && nm.some(x => x.reclamo_id === sel)) cargarHilo(); }
+    // solicitudes (solo Marketing)
+    const ns = s.error ? [] : s.data, nms = ms.error ? [] : ms.data, ajenosS = nms.filter(x => x.autor_id !== yo.id);
+    if (ns.length) ultS = ns[ns.length - 1].id;
+    if (nms.length) ultMS = nms[nms.length - 1].id;
+    if (ns.length) {
+      const x = ns[ns.length - 1];
+      sonido('reclamo');
+      notificar(ns.length > 1 ? ns.length + ' solicitudes nuevas' : 'Nueva solicitud ' + x.codigo,
+        ns.length > 1 ? 'Revisa la sección Solicitudes.' : x.tipo + ' para ' + x.cliente_nombre + ' (' + (x.clase === 'N' ? 'cliente nuevo' : 'Cliente ' + x.clase) + ', de ' + (x.perfiles?.nombre || 'vendedor') + ')', 'solicitud');
+    }
+    if (ajenosS.length) {
+      const x = ajenosS[ajenosS.length - 1];
+      sonido('mensaje');
+      notificar('Mensaje de ' + (x.perfiles?.nombre || 'vendedor') + ' en ' + (x.solicitudes?.codigo || 'una solicitud'), x.texto.slice(0, 100), 'mensaje-sol');
+    }
+    if (ns.length || nms.length) {
+      if (vista !== 'sol') { novsS += ns.length + ajenosS.length; const b = $('#nbS'); b.textContent = novsS; b.hidden = !novsS; }
+      await sCargarLista(); if (sSel && nms.some(x => x.solicitud_id === sSel)) sHilo();
+    }
   } finally { ocupado = false; }
 }
+
+// ===== Solicitudes (solo Marketing) =====
+const ESTADOS_S = ['Nueva', 'En proceso', 'Entregada'];
+let sTodas = [], sSel = null, sFiltro = 'Todas', ultS = 0, ultMS = 0, vista = 'rec', novsS = 0;
+const esMkt = () => !!yo && yo.area === 'Marketing';
+function pintarVista() {
+  const s = vista === 'sol' && esMkt();
+  $('#cols').hidden = s; $('#colsS').hidden = !s;
+  document.querySelectorAll('#tabsM button').forEach(b => b.classList.toggle('on', b.dataset.v === (s ? 'sol' : 'rec')));
+  if (s) { novsS = 0; $('#nbS').hidden = true; }
+}
+$('#tabsM').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; vista = b.dataset.v; pintarVista(); });
+async function sCargarLista() {
+  if (!esMkt()) return;
+  const { data, error } = await sb.from('solicitudes')
+    .select('id,codigo,cliente_codigo,cliente_nombre,ciudad,clase,tipo,estado,foto_path,created_at,perfiles(nombre)')
+    .order('created_at', { ascending: false });
+  if (error) { $('#listaS').innerHTML = '<li class="vacio">No se pudieron cargar las solicitudes.</li>'; return; }
+  sTodas = data; sPintar();
+}
+function sPintar() {
+  const n = e => e === 'Todas' ? sTodas.length : sTodas.filter(r => r.estado === e).length;
+  $('#filtrosS').innerHTML = ['Todas', ...ESTADOS_S].map(e =>
+    `<button data-f="${e}" class="${e === sFiltro ? 'on' : ''}">${e} (${n(e)})</button>`).join('');
+  const v = sTodas.filter(r => sFiltro === 'Todas' || r.estado === sFiltro);
+  $('#listaS').innerHTML = v.length ? v.map(r => `<li><button class="fila ${r.id === sSel ? 'sel' : ''}" data-id="${r.id}">
+    <span class="cod2">${esc(r.codigo)}</span>
+    <span class="est e-${esc(r.estado.replace(/\s/g, ''))}">${esc(r.estado)}</span>
+    <span class="sub"><b>${esc(r.tipo)}</b>, ${esc(r.cliente_nombre)} <span class="clase cl-${esc(r.clase)}">${r.clase === 'N' ? 'Nuevo' : esc(r.clase)}</span></span>
+    <span class="sub">${esc(r.perfiles?.nombre)}, ${fecha(r.created_at)}</span></button></li>`).join('')
+    : '<li class="vacio">No hay solicitudes en esta vista.</li>';
+}
+$('#filtrosS').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; sFiltro = b.dataset.f; sPintar(); });
+$('#listaS').addEventListener('click', e => {
+  const b = e.target.closest('.fila'); if (!b) return;
+  sSel = +b.dataset.id; $('#colsS').classList.add('ver'); sPintar(); sDetalle();
+});
+function sDetalle() {
+  const r = sTodas.find(x => x.id === sSel); if (!r) return;
+  $('#derS').innerHTML = `
+    <button class="volver" id="volverS" type="button">‹ Volver a la lista</button>
+    <div class="cod">${esc(r.codigo)}</div>
+    <dl class="datos">
+      <dt>Fecha</dt><dd>${fecha(r.created_at)}</dd>
+      <dt>Vendedor</dt><dd>${esc(r.perfiles?.nombre)}</dd>
+      <dt>Cliente</dt><dd>${esc(r.cliente_codigo)}, ${esc(r.cliente_nombre)}</dd>
+      <dt>Ciudad</dt><dd>${esc(r.ciudad)}</dd>
+      <dt>Tipo de cliente</dt><dd><span class="clase cl-${esc(r.clase)}">${r.clase === 'N' ? 'Cliente nuevo, sin verificar' : 'Cliente ' + esc(r.clase)}</span></dd>
+      <dt>Solicita</dt><dd>${esc(r.tipo)}</dd>
+    </dl>
+    <div class="foto"></div>
+    <h3>Estado</h3>
+    <select id="estS" aria-label="Estado de la solicitud" style="max-width:220px">
+      ${ESTADOS_S.map(s => `<option ${s === r.estado ? 'selected' : ''}>${s}</option>`).join('')}
+    </select><span id="estmsgS" role="status" style="margin-left:.6rem;color:var(--mut);font-size:.9rem"></span>
+    <h3>Mensajes con el vendedor</h3>
+    <div class="hilo"></div>
+    <form class="resp"><input placeholder="Escribe tu respuesta" required maxlength="1000" aria-label="Respuesta"><button>Enviar respuesta</button></form>`;
+  sHilo(); sFoto(r);
+}
+async function sFoto(r) {
+  const d = $('#derS .foto');
+  if (!d || !r.foto_path) return;
+  const { data } = await sb.storage.from('fotos').createSignedUrl(r.foto_path, 3600);
+  if (data && sSel === r.id) d.innerHTML = `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(data.signedUrl)}" alt="Foto de la solicitud"></a>`;
+}
+async function sHilo() {
+  const h = $('#derS .hilo'); if (!h) return;
+  const id = sSel;
+  const { data, error } = await sb.from('mensajes_sol')
+    .select('texto,created_at,autor_id,perfiles(nombre)').eq('solicitud_id', id).order('created_at');
+  if (id !== sSel) return;
+  if (error) { h.textContent = 'No se pudieron cargar los mensajes.'; return; }
+  h.innerHTML = data.length ? data.map(m => `<div class="m ${m.autor_id === yo.id ? 'mio' : ''}">
+    <b>${esc(m.autor_id === yo.id ? 'Tú' : m.perfiles?.nombre)}</b> <small>${fecha(m.created_at)}</small><br>${esc(m.texto)}</div>`).join('')
+    : '<p class="sub">Aún no hay mensajes. Escribe la primera respuesta.</p>';
+}
+$('#derS').addEventListener('click', e => { if (e.target.id === 'volverS') $('#colsS').classList.remove('ver'); });
+$('#derS').addEventListener('change', async e => {
+  if (e.target.id !== 'estS') return;
+  const r = sTodas.find(x => x.id === sSel), m = $('#estmsgS');
+  const { error } = await sb.from('solicitudes').update({ estado: e.target.value }).eq('id', sSel);
+  if (error) { e.target.value = r.estado; m.textContent = 'No se pudo cambiar el estado.'; return; }
+  r.estado = e.target.value; m.textContent = 'Estado guardado.'; sPintar();
+});
+$('#derS').addEventListener('submit', async e => {
+  e.preventDefault();
+  const i = e.target.querySelector('input'), t = i.value.trim(); if (!t) return;
+  const { error } = await sb.from('mensajes_sol').insert({ solicitud_id: sSel, texto: t });
+  if (!error) { i.value = ''; sHilo(); }
+});
 
 // tras = true cuando la persona acaba de escribir su usuario y contraseña
 async function entrar(tras) {
@@ -246,9 +386,10 @@ async function entrar(tras) {
   $('#quien').textContent = p.nombre;
   $('#areaTag').textContent = 'Área: ' + p.area;
   ver('app'); pintarAvisos();
-  await cargarLista(); await baseNovedades();
-  suscribir(session.access_token, [['INSERT', 'reclamos'], ['INSERT', 'mensajes']]);
-  timer = setInterval(() => { cargarLista(); revisar(); if (sel) cargarHilo(); }, 30000);
+  $('#tabsM').hidden = !esMkt(); pintarVista();
+  await cargarLista(); await sCargarLista(); await baseNovedades();
+  suscribir(session.access_token, [['INSERT', 'reclamos'], ['INSERT', 'mensajes'], ...(esMkt() ? [['INSERT', 'solicitudes'], ['INSERT', 'mensajes_sol']] : [])]);
+  timer = setInterval(() => { cargarLista(); sCargarLista(); revisar(); if (sel) cargarHilo(); if (sSel) sHilo(); }, 30000);
 }
 
 $('#fl').onsubmit = async e => {

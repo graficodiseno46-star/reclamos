@@ -28,6 +28,24 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .barra{background:var(--tag);color:var(--tagink);padding:.55rem 1rem;text-align:center;font-weight:600;cursor:pointer}
 .barra button{margin-left:.6rem;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:.35rem .9rem;font-weight:700}
 .badge{background:var(--tag);color:var(--tagink);border-radius:99px;padding:0 .5rem;font-size:.8rem;margin-left:.3rem}
+.cardi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-top:.7rem}
+.cardi input,.cardi select,.cardi textarea{background:var(--bg)}
+nav button{font-size:.92rem;padding:.65rem .3rem}
+.subnav{display:flex;gap:.5rem}
+.subnav button{flex:1;padding:.5rem;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.subnav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.fila-bus{display:flex;gap:.6rem}
+.fila-bus .btn{margin-top:0;width:auto;padding:.7rem 1rem}
+.cli{margin-top:.6rem;padding:.7rem .9rem;border-radius:8px;background:var(--bg);border-left:5px solid var(--pri)}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.tipo{padding:.9rem .2rem;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.tipo.on{border-color:var(--pri);background:var(--pri);color:var(--on)}
+.clase{display:inline-block;font-size:.8rem;font-weight:700;padding:.1rem .55rem;border-radius:99px;margin-left:.3rem}
+.cl-A{background:#2e7d4f;color:#fff}.cl-B{background:var(--tag);color:var(--tagink)}.cl-C{background:var(--line);color:var(--ink)}
+.cl-N{background:transparent;border:1px dashed var(--mut);color:var(--ink)}
+#snuevo{border-left-color:var(--tag)}
+.est.e-Nueva{background:var(--tag);color:var(--tagink)}
+.est.e-Entregada{background:#2e7d4f;color:#fff}
 .hero{background:var(--brand);color:#fff;text-align:center;padding:calc(1.4rem + env(safe-area-inset-top)) 1rem 1.6rem}
 .hero img{width:150px;height:auto}
 .hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
@@ -88,7 +106,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
     <button class="btn" type="submit">Entrar</button>
     <p id="err" class="err" role="alert" hidden></p>
   </form>
-  <p class="vtag">Plataforma de Reclamos · v0.5</p>
+  <p class="vtag">Plataforma de Reclamos · v0.7</p>
 </main>
 <a class="irotro" href="panel.html">Inicio de Área</a>
 </div>
@@ -99,6 +117,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
   <nav>
     <button data-t="nuevo" class="on">Nuevo reclamo</button>
     <button data-t="mis">Mis reclamos <span id="nbadge" class="badge" hidden></span></button>
+    <button data-t="sol">Solicitar <span id="nbadge2" class="badge" hidden></span></button>
   </nav>
 
   <section id="nuevo" class="wrap card">
@@ -145,6 +164,57 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
   <section id="mis" class="wrap" hidden>
     <ul id="lista"></ul>
   </section>
+  <section id="sol" class="wrap" hidden>
+    <div class="subnav">
+      <button type="button" data-s="nueva" class="on">Nueva solicitud</button>
+      <button type="button" data-s="mias">Mis solicitudes</button>
+    </div>
+    <div id="snueva" class="cardi">
+      <form id="fs">
+        <label for="scod" style="margin-top:0">Código del cliente</label>
+        <div class="fila-bus">
+          <input id="scod" autocomplete="off" maxlength="30" required>
+          <button type="button" class="btn sec" id="sbus">Buscar</button>
+        </div>
+        <div id="scli" class="cli" hidden></div>
+        <div id="snuevo" class="cli" hidden>
+          <p class="mut" style="margin:0 0 .5rem">Si el cliente ya está registrado en el sistema, escribe arriba el código que te dio y completa estos datos:</p>
+          <label for="snom" style="margin-top:0">Nombre del cliente</label>
+          <input id="snom" maxlength="120" autocomplete="off">
+          <label for="sciu">Ciudad</label>
+          <input id="sciu" maxlength="80" autocomplete="off">
+          <button type="button" class="btn" id="sreg" style="margin-top:.8rem">Registrar cliente nuevo</button>
+        </div>
+        <label>Qué solicita</label>
+        <div class="tipos" role="group" aria-label="Qué solicita">
+          <button type="button" class="tipo" data-tipo="Cartelería">Cartelería</button>
+          <button type="button" class="tipo" data-tipo="Muestrario">Muestrario</button>
+          <button type="button" class="tipo" data-tipo="Estante">Estante</button>
+        </div>
+        <label>Foto (obligatoria)</label>
+        <div class="fotos">
+          <button type="button" class="btn sec" id="scam">Sacar foto</button>
+          <button type="button" class="btn sec" id="sgal">Adjuntar foto</button>
+        </div>
+        <input id="fscam" type="file" accept="image/*" capture="environment" hidden>
+        <input id="fsgal" type="file" accept="image/*" hidden>
+        <div id="spv" hidden>
+          <img id="sprev" alt="Vista previa de la foto" style="max-width:100%;max-height:200px;border-radius:8px;margin-top:.6rem;display:block">
+          <button type="button" id="squitar" class="quitar">Quitar foto</button>
+        </div>
+        <button class="btn" type="submit" id="senv">Enviar solicitud</button>
+        <p id="errs" class="err" role="alert" hidden></p>
+      </form>
+      <div id="sok" class="ok" hidden style="margin-top:0">
+        <h2>Solicitud enviada</h2>
+        <p class="mut">Se envió a Marketing. Guarda este código para el seguimiento:</p>
+        <div id="scodigo" class="cod"></div>
+        <button id="scopiar" class="btn sec" style="margin-top:0" type="button">Copiar código</button>
+        <button id="sotra" class="btn" type="button">Nueva solicitud</button>
+      </div>
+    </div>
+    <ul id="slista" hidden></ul>
+  </section>
 </div>
 
 <div class="ondas" aria-hidden="true"></div>
@@ -169,26 +239,38 @@ async function cerrarSesion() {
   Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
 }
 
-let timer = null, estados = null, novs = 0;
+let timer = null, estados = null, sEstados = null, novs = 0, novsS = 0, ultMS = 0;
 async function baseNovedades() {
-  const [r, m] = await Promise.all([
+  const [r, m, s, ms] = await Promise.all([
     sb.from('reclamos').select('id,estado'),
-    sb.from('mensajes').select('id').order('id', { ascending: false }).limit(1)]);
+    sb.from('mensajes').select('id').order('id', { ascending: false }).limit(1),
+    sb.from('solicitudes').select('id,estado'),
+    sb.from('mensajes_sol').select('id').order('id', { ascending: false }).limit(1)]);
   estados = new Map((r.data || []).map(x => [x.id, x.estado]));
-  ultM = m.data?.[0]?.id || 0;
+  sEstados = new Map((s.data || []).map(x => [x.id, x.estado]));
+  ultM = m.data?.[0]?.id || 0; ultMS = ms.data?.[0]?.id || 0;
 }
 const textoEstado = e => e === 'En proceso' ? 'está en proceso' : e === 'Resuelto' ? 'está resuelto' : 'volvió a estado Nuevo';
-function actualizarEstado(id, estado) {
-  const li = document.querySelector('#lista li[data-id="' + id + '"]'); if (!li) return;
+const textoEstadoSol = e => e === 'En proceso' ? 'está en proceso' : e === 'Entregada' ? 'fue entregada' : 'volvió a estado Nueva';
+function actualizarEstado(id, estado, lista) {
+  const li = document.querySelector((lista || '#lista') + ' li[data-id="' + id + '"]'); if (!li) return;
   const c = li.querySelector('.est'); c.textContent = estado; c.className = 'est e-' + estado.replace(/\s/g, '');
+}
+function marcar(sec, idBadge, n) {
+  if (!n || !$(sec).hidden) return;
+  const esS = idBadge === '#nbadge2'; esS ? novsS += n : novs += n;
+  const b = $(idBadge); b.textContent = esS ? novsS : novs; b.hidden = false;
 }
 async function revisar() {
   if (ocupado || !yo || !estados) return; ocupado = true;
   try {
-    const [r, m] = await Promise.all([
+    const [r, m, s, ms] = await Promise.all([
       sb.from('reclamos').select('id,codigo,estado'),
-      sb.from('mensajes').select('id,reclamo_id,autor_id,texto,perfiles(nombre,area),reclamos(codigo)').gt('id', ultM).order('id')]);
+      sb.from('mensajes').select('id,reclamo_id,autor_id,texto,perfiles(nombre,area),reclamos(codigo)').gt('id', ultM).order('id'),
+      sb.from('solicitudes').select('id,codigo,estado'),
+      sb.from('mensajes_sol').select('id,solicitud_id,autor_id,texto,perfiles(nombre,area),solicitudes(codigo)').gt('id', ultMS).order('id')]);
     if (r.error || m.error) return;
+    // reclamos
     const cambios = r.data.filter(x => estados.has(x.id) && estados.get(x.id) !== x.estado);
     r.data.forEach(x => estados.set(x.id, x.estado));
     const nm = m.data, ajenos = nm.filter(x => x.autor_id !== yo.id);
@@ -204,10 +286,32 @@ async function revisar() {
       sonido('mensaje');
       notificar('Tienes un mensaje del área de ' + (x.perfiles?.area || x.perfiles?.nombre || 'un área'), (x.reclamos?.codigo || '') + ': ' + x.texto.slice(0, 100), 'msg-' + x.reclamo_id);
     }
-    const n = cambios.length + ajenos.length;
-    if (n && $('#mis').hidden) { novs += n; const b = $('#nbadge'); b.textContent = novs; b.hidden = false; }
+    marcar('#mis', '#nbadge', cambios.length + ajenos.length);
     document.querySelectorAll('#lista li').forEach(li => {
-      if (!li.querySelector('.det').hidden && nm.some(y => y.reclamo_id === +li.dataset.id)) hilo(li);
+      const d = li.querySelector('.det');
+      if (d && !d.hidden && nm.some(y => y.reclamo_id === +li.dataset.id)) hilo(li);
+    });
+    // solicitudes
+    const sd = s.error ? [] : s.data, nms = ms.error ? [] : ms.data;
+    const cambS = sd.filter(x => sEstados.has(x.id) && sEstados.get(x.id) !== x.estado);
+    sd.forEach(x => sEstados.set(x.id, x.estado));
+    const ajenosS = nms.filter(x => x.autor_id !== yo.id);
+    if (nms.length) ultMS = nms[nms.length - 1].id;
+    cambS.forEach(x => actualizarEstado(x.id, x.estado, '#slista'));
+    if (cambS.length) {
+      const x = cambS[cambS.length - 1];
+      sonido('mensaje');
+      notificar('Solicitud ' + x.codigo, 'Tu solicitud ' + x.codigo + ' ' + textoEstadoSol(x.estado), 'sol-' + x.id);
+    }
+    if (ajenosS.length) {
+      const x = ajenosS[ajenosS.length - 1];
+      sonido('mensaje');
+      notificar('Tienes un mensaje del área de ' + (x.perfiles?.area || x.perfiles?.nombre || 'Marketing'), (x.solicitudes?.codigo || '') + ': ' + x.texto.slice(0, 100), 'msol-' + x.solicitud_id);
+    }
+    marcar('#sol', '#nbadge2', cambS.length + ajenosS.length);
+    document.querySelectorAll('#slista li').forEach(li => {
+      const d = li.querySelector('.det');
+      if (d && !d.hidden && nms.some(y => y.solicitud_id === +li.dataset.id)) hiloSol(li);
     });
   } finally { ocupado = false; }
 }
@@ -288,7 +392,7 @@ async function entrar() {
   $('#quien').textContent = p.nombre;
   ver('app'); pintarAvisos();
   await baseNovedades();
-  suscribir(session.access_token, [['INSERT', 'mensajes'], ['UPDATE', 'reclamos']]);
+  suscribir(session.access_token, [['INSERT', 'mensajes'], ['UPDATE', 'reclamos'], ['INSERT', 'mensajes_sol'], ['UPDATE', 'solicitudes']]);
   timer = setInterval(revisar, 30000);
 }
 
@@ -299,14 +403,16 @@ $('#fl').onsubmit = async e => {
   if (error) return aviso($('#err'), 'Usuario o contraseña incorrectos.');
   $('#p').value = ''; entrar();
 };
-$('#salir').onclick = async () => { detener(); estados = null; await cerrarSesion(); yo = null; $('#lista').innerHTML = ''; ver('login'); };
+$('#salir').onclick = async () => { detener(); estados = null; sEstados = null; await cerrarSesion(); yo = null; $('#lista').innerHTML = ''; ver('login'); };
 $('.irotro').onclick = async e => { e.preventDefault(); await cerrarSesion(); location.href = 'panel.html'; };
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   $('#nuevo').hidden = b.dataset.t !== 'nuevo';
   $('#mis').hidden = b.dataset.t !== 'mis';
+  $('#sol').hidden = b.dataset.t !== 'sol';
   if (b.dataset.t === 'mis') { novs = 0; $('#nbadge').hidden = true; cargar(); }
+  if (b.dataset.t === 'sol') { novsS = 0; $('#nbadge2').hidden = true; if (!$('#slista').hidden) cargarSol(); }
 });
 
 $('#fr').onsubmit = async e => {
@@ -362,6 +468,130 @@ async function fotoVer(li) {
   const { data } = await sb.storage.from('fotos').createSignedUrl(ruta, 3600);
   if (data) d.innerHTML = `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(data.signedUrl)}" alt="Foto del reclamo"></a>`;
 }
+
+// ===== Solicitudes (cartelería, muestrario, estante) =====
+let cliente = null, tipoSol = null, fotoSol = null;
+function pintarCliente() {
+  const c = cliente, nuevo = c.clase === 'N';
+  $('#scli').innerHTML = `<b>${esc(c.nombre)}</b>` +
+    (nuevo ? '<span class="clase cl-N">Nuevo, sin verificar</span>' : `<span class="clase cl-${esc(c.clase)}">Cliente ${esc(c.clase)}</span>`) +
+    `<br><span class="sub">Código ${esc(c.codigo)}, ${esc(c.ciudad || 'sin ciudad')}</span>`;
+}
+async function buscarCliente() {
+  const cod = $('#scod').value.trim(), box = $('#scli');
+  aviso($('#errs'), ''); cliente = null; $('#snuevo').hidden = true;
+  if (!cod) { box.hidden = true; return; }
+  box.hidden = false; box.textContent = 'Buscando…';
+  const { data, error } = await sb.rpc('buscar_cliente', { p_codigo: cod });
+  if (error) { box.textContent = /Demasiadas/.test(error.message || '') ? 'Hiciste demasiadas búsquedas seguidas. Espera un rato e intenta de nuevo.' : 'No se pudo buscar. Revisa tu conexión.'; return; }
+  if (!data || !data.length) { box.textContent = 'No se encontró un cliente con ese código.'; $('#snuevo').hidden = false; return; }
+  cliente = data[0]; pintarCliente();
+}
+$('#sreg').onclick = async () => {
+  const cod = $('#scod').value.trim(), nom = $('#snom').value.trim();
+  aviso($('#errs'), '');
+  if (!cod || !nom) return aviso($('#errs'), 'Escribe el código y el nombre del cliente.');
+  const b = $('#sreg'); b.disabled = true;
+  const { data, error } = await sb.rpc('registrar_cliente_nuevo', { p_codigo: cod, p_nombre: nom, p_ciudad: $('#sciu').value.trim() });
+  b.disabled = false;
+  if (error) {
+    const m = error.message || '';
+    return aviso($('#errs'), /ya existe/.test(m) ? 'Ese código ya existe. Toca Buscar.' : /Demasiados/.test(m) ? 'Registraste demasiados clientes nuevos hoy. Avisa al administrador.' : 'No se pudo registrar. Revisa tu conexión.');
+  }
+  if (!data || !data.length) return aviso($('#errs'), 'No se pudo registrar. Intenta de nuevo.');
+  cliente = data[0]; $('#snuevo').hidden = true; $('#scli').hidden = false; pintarCliente();
+};
+$('#sbus').onclick = buscarCliente;
+$('#scod').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); buscarCliente(); } };
+$('#scod').oninput = () => { cliente = null; $('#scli').hidden = true; $('#snuevo').hidden = true; };
+document.querySelectorAll('.tipo').forEach(b => b.onclick = () => {
+  tipoSol = b.dataset.tipo;
+  document.querySelectorAll('.tipo').forEach(x => x.classList.toggle('on', x === b));
+});
+function ponerFotoSol(f) {
+  const p = $('#sprev');
+  if (p.dataset.url) URL.revokeObjectURL(p.dataset.url);
+  fotoSol = f || null;
+  if (!f) { $('#spv').hidden = true; p.removeAttribute('src'); p.dataset.url = ''; return; }
+  p.dataset.url = URL.createObjectURL(f); p.src = p.dataset.url; $('#spv').hidden = false;
+}
+$('#scam').onclick = () => $('#fscam').click();
+$('#sgal').onclick = () => $('#fsgal').click();
+$('#fscam').onchange = $('#fsgal').onchange = e => { ponerFotoSol(e.target.files[0]); e.target.value = ''; };
+$('#squitar').onclick = () => ponerFotoSol(null);
+$('#fs').onsubmit = async e => {
+  e.preventDefault(); aviso($('#errs'), '');
+  if (!cliente) return aviso($('#errs'), 'Busca y confirma el cliente antes de enviar.');
+  if (!tipoSol) return aviso($('#errs'), 'Elige qué solicitas: cartelería, muestrario o estante.');
+  if (!fotoSol) return aviso($('#errs'), 'La foto es obligatoria.');
+  const b = $('#senv'); b.disabled = true;
+  let ruta;
+  try {
+    ruta = yo.id + '/' + crypto.randomUUID() + '.jpg';
+    const { error: e1 } = await sb.storage.from('fotos').upload(ruta, await reducir(fotoSol), { contentType: 'image/jpeg' });
+    if (e1) throw e1;
+  } catch (err) { b.disabled = false; return aviso($('#errs'), 'No se pudo subir la foto. Intenta de nuevo.'); }
+  const { data, error } = await sb.from('solicitudes').insert({ cliente_codigo: cliente.codigo, tipo: tipoSol, foto_path: ruta }).select('codigo').single();
+  b.disabled = false;
+  if (error) return aviso($('#errs'), 'No se pudo enviar la solicitud. Intenta de nuevo.');
+  $('#scodigo').textContent = data.codigo; $('#fs').hidden = true; $('#sok').hidden = false;
+};
+$('#scopiar').onclick = async e => {
+  try { await navigator.clipboard.writeText($('#scodigo').textContent); e.target.textContent = 'Código copiado'; } catch (err) { e.target.textContent = 'Copia el código a mano'; }
+};
+$('#sotra').onclick = () => {
+  $('#fs').reset(); cliente = null; tipoSol = null; ponerFotoSol(null);
+  $('#scli').hidden = true; $('#snuevo').hidden = true; document.querySelectorAll('.tipo').forEach(x => x.classList.remove('on'));
+  $('#fs').hidden = false; $('#sok').hidden = true; $('#scopiar').textContent = 'Copiar código';
+};
+document.querySelectorAll('.subnav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.subnav button').forEach(x => x.classList.toggle('on', x === b));
+  $('#snueva').hidden = b.dataset.s !== 'nueva'; $('#slista').hidden = b.dataset.s !== 'mias';
+  if (b.dataset.s === 'mias') cargarSol();
+});
+async function cargarSol() {
+  const l = $('#slista');
+  l.innerHTML = '<li class="vacio">Cargando…</li>';
+  const { data, error } = await sb.from('solicitudes')
+    .select('id,codigo,cliente_nombre,tipo,estado,foto_path,created_at').order('created_at', { ascending: false });
+  if (error) { l.innerHTML = '<li class="vacio">No se pudieron cargar tus solicitudes.</li>'; return; }
+  if (!data.length) { l.innerHTML = '<li class="vacio">Todavía no enviaste solicitudes.</li>'; return; }
+  l.innerHTML = data.map(r => `<li data-id="${r.id}" data-foto="${esc(r.foto_path)}">
+    <button class="fila" aria-expanded="false">
+      <span class="cod2">${esc(r.codigo)}</span>
+      <span class="est e-${esc(r.estado.replace(/\s/g, ''))}">${esc(r.estado)}</span>
+      <span class="sub"><b>${esc(r.tipo)}</b>, ${esc(r.cliente_nombre)}</span>
+      <span class="sub">${fecha(r.created_at)}, enviada a Marketing</span>
+    </button>
+    <div class="det" hidden>
+      <div class="foto"></div>
+      <div class="hilo"></div>
+      <form class="resp"><input placeholder="Escribe un mensaje" required maxlength="1000" aria-label="Mensaje"><button>Enviar</button></form>
+    </div></li>`).join('');
+}
+async function hiloSol(li) {
+  const h = li.querySelector('.hilo');
+  const { data, error } = await sb.from('mensajes_sol')
+    .select('texto,created_at,autor_id,perfiles(nombre)')
+    .eq('solicitud_id', li.dataset.id).order('created_at');
+  if (error) { h.textContent = 'No se pudieron cargar los mensajes.'; return; }
+  h.innerHTML = data.length ? data.map(m => `<div class="m ${m.autor_id === yo.id ? 'mio' : ''}">
+    <b>${esc(m.autor_id === yo.id ? 'Tú' : m.perfiles?.nombre)}</b> <small>${fecha(m.created_at)}</small><br>${esc(m.texto)}</div>`).join('')
+    : '<p class="sub">Aún no hay respuestas.</p>';
+}
+$('#slista').addEventListener('click', e => {
+  const f = e.target.closest('.fila'); if (!f) return;
+  const li = f.closest('li'), d = li.querySelector('.det');
+  d.hidden = !d.hidden; f.setAttribute('aria-expanded', !d.hidden);
+  if (!d.hidden) { hiloSol(li); fotoVer(li); }
+});
+$('#slista').addEventListener('submit', async e => {
+  e.preventDefault();
+  const li = e.target.closest('li'), i = e.target.querySelector('input'), t = i.value.trim();
+  if (!t) return;
+  const { error } = await sb.from('mensajes_sol').insert({ solicitud_id: +li.dataset.id, texto: t });
+  if (!error) { i.value = ''; hiloSol(li); }
+});
 
 async function cargar() {
   const l = $('#lista');

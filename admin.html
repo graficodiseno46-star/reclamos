@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administración</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--bg:#eef2f5;--card:#fff;--line:#d5dce2;--pri:#174094;--brand:#0b2457;--on:#fff;--tag:#ffe600;--tagink:#2b2100;--bad:#b3261e;--ok:#2e7d4f}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf1;--mut:#9aa7b3;--bg:#0f161d;--card:#18222c;--line:#2b3946;--pri:#6aa6e8;--on:#0b1620;--bad:#ff8a80;--brand:#08183b;--ok:#6fcf97}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:0 0 calc(90px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem;margin:1rem auto;width:calc(100% - 1.5rem);max-width:720px}
+.card input:not([type=checkbox]):not([type=radio]),.card select{background:var(--bg)}
+h2{font-size:1.15rem;margin:0 0 .6rem}
+.mut{color:var(--mut);font-size:.92rem}
+label{display:block;font-weight:600;margin:.9rem 0 .3rem}
+input:not([type=checkbox]):not([type=radio]){width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:.7rem}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:.8rem 1.1rem;font-weight:700;width:100%;margin-top:1rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--bad);font-weight:600;margin:.8rem 0 0}
+.okm{color:var(--ok);font-weight:700;margin:.8rem 0 0}
+.hero{background:var(--brand);color:#fff;text-align:center;padding:calc(1.4rem + env(safe-area-inset-top)) 1rem 1.6rem}
+.hero img{width:150px;height:auto}
+.hero h1{font-size:1.5rem;margin:.8rem 0 .25rem}
+.hero p{margin:0;opacity:.92}
+header{display:flex;align-items:center;gap:1rem;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;background:var(--brand);color:#fff}
+header img{height:46px;width:auto}
+header strong{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:none;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:.4rem .8rem;color:#fff;font-weight:700}
+.ondas{position:fixed;left:0;right:0;bottom:0;height:clamp(44px,5vw,64px);background:url(ondas-panel.png) repeat-x left bottom;background-size:auto 100%;pointer-events:none;z-index:-1}
+.vtag{text-align:center;color:var(--mut);font-size:.75rem;margin:1.5rem 0 0}
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.6rem}
+.cifra{background:var(--bg);border-radius:10px;padding:.7rem;text-align:center}
+.cifra b{display:block;font-size:1.5rem}
+.cifra span{color:var(--mut);font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin-top:.6rem;font-size:.92rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.lista{margin:.5rem 0 0;padding-left:1.2rem}
+.chk{display:flex;gap:.6rem;align-items:flex-start;margin:.7rem 0;font-weight:400}
+.chk input{margin-top:.3rem}
+.opc{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin:.5rem 0}
+.opc input{margin-top:.3rem}
+.cl{display:inline-block;font-size:.8rem;font-weight:700;padding:.05rem .5rem;border-radius:99px;background:var(--line)}
+.cl.A{background:var(--ok);color:#fff}.cl.B{background:var(--tag);color:var(--tagink)}
+.lista-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .6rem;border-radius:99px;background:var(--line);margin-left:.4rem}
+.lista-tag.bloq{background:var(--tag);color:var(--tagink)}
+.bloque{background:var(--bg);border-radius:10px;padding:.8rem;margin-top:.7rem}
+.bloque h3{margin:0 0 .3rem;font-size:1rem}
+.btn.sec{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.btn.peligro{background:var(--bad);color:#fff}
+.chico{padding:.3rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+@media(max-width:560px){.cifras{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="hero">
+    <img src="logo.png" alt="Amanecer Pinturas">
+    <h1>Administración</h1>
+    <p>Acceso solo para administradores.</p>
+  </div>
+  <main class="card" style="max-width:520px">
+    <form id="fl">
+      <label for="u" style="margin-top:0">Usuario o correo</label>
+      <input id="u" autocomplete="username" autocapitalize="none" required>
+      <label for="p">Contraseña</label>
+      <input id="p" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+      <p id="err" class="err" role="alert" hidden></p>
+    </form>
+    <p class="vtag">Plataforma de Reclamos · v0.7</p>
+  </main>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <img src="logo.png" alt="Amanecer Pinturas">
+    <strong id="quien"></strong>
+    <button id="salir" type="button">Salir</button>
+  </header>
+
+  <section class="card">
+    <h2>Clientes cargados</h2>
+    <div id="resumen" class="mut">Cargando…</div>
+  </section>
+
+  <section class="card zona" data-lista="historica">
+    <h2>Lista histórica (2026)</h2>
+    <p class="mut">Los clientes de 2026 con su promedio de ventas. Se carga una sola vez y queda bloqueada.</p>
+    <div class="bloq" hidden>
+      <label class="chk"><input type="checkbox" class="desbloq"> <span><b>Esta lista está bloqueada.</b> Quiero modificarla de todos modos.</span></label>
+    </div>
+    <label>Archivo Excel (.xlsx) con las columnas Código, Nombre, Promedio (o Venta), Ubicación y Vendedor</label>
+    <input class="arch" type="file" accept=".xlsx,.xls">
+    <div class="chequeo" hidden>
+      <div class="resultado"></div>
+      <div class="scroll"><table class="prev"></table></div>
+      <fieldset style="border:0;padding:0;margin:.8rem 0 0">
+        <label class="opc"><input type="radio" name="modo-historica" value="reemplazar" checked> <span><b>Reemplazar esta lista</b> (recomendado).</span></label>
+        <label class="opc"><input type="radio" name="modo-historica" value="agregar"> <span><b>Agregar y actualizar</b>: no borra a nadie, solo suma o corrige.</span></label>
+      </fieldset>
+      <label class="chk confirma"><input type="checkbox" class="ok"> <span>Entiendo que esto reemplaza la lista histórica actual.</span></label>
+      <button class="btn imp" type="button" disabled>Cargar lista histórica</button>
+    </div>
+    <p class="msg" role="status" hidden></p>
+  </section>
+
+  <section class="card zona" data-lista="actual">
+    <h2>Lista del año en curso (2027, clientes nuevos)</h2>
+    <p class="mut">Solo los clientes nuevos del año. Súbela de nuevo cada mes con el Excel actualizado: reemplaza únicamente esta lista y no toca la histórica.</p>
+    <label>Archivo Excel (.xlsx) con las mismas columnas</label>
+    <input class="arch" type="file" accept=".xlsx,.xls">
+    <div class="chequeo" hidden>
+      <div class="resultado"></div>
+      <div class="scroll"><table class="prev"></table></div>
+      <fieldset style="border:0;padding:0;margin:.8rem 0 0">
+        <label class="opc"><input type="radio" name="modo-actual" value="reemplazar" checked> <span><b>Reemplazar esta lista</b> (recomendado): el Excel trae todos los clientes nuevos del año.</span></label>
+        <label class="opc"><input type="radio" name="modo-actual" value="agregar"> <span><b>Agregar y actualizar</b>: solo suma o corrige los del Excel.</span></label>
+      </fieldset>
+      <label class="chk confirma"><input type="checkbox" class="ok"> <span>Entiendo que esto reemplaza la lista del año en curso.</span></label>
+      <button class="btn imp" type="button" disabled>Cargar lista del año en curso</button>
+    </div>
+    <p class="msg" role="status" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2>Clientes sin verificar</h2>
+    <p class="mut">Clientes que un vendedor escribió a mano porque todavía no estaban en el Excel. Cuando su código aparezca en un Excel se completan solos. Si pasan de 60 días, conviene revisarlos: puede ser un error de tipeo.</p>
+    <div id="manuales" class="mut">Cargando…</div>
+  </section>
+
+  <section class="card">
+    <h2>Cerrar el año</h2>
+    <p class="mut">Pasa los clientes de la lista del año en curso a la lista histórica y deja vacía la del año en curso. Se hace una sola vez, al terminar el año.</p>
+    <label for="cierra">Escribe CERRAR para confirmar</label>
+    <input id="cierra" autocomplete="off" style="max-width:220px">
+    <button class="btn peligro" id="bcierra" type="button" disabled style="max-width:260px">Cerrar el año</button>
+    <p id="mcierra" role="status" hidden></p>
+  </section>
+  <p class="vtag">Plataforma de Reclamos · v0.7</p>
+</div>
+
+<div class="ondas" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://jypnewymysbfaljtjavq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_lujqDDHzAzzDF3XS_meSMg_3P0aHVhB';
+const DOMINIO = '@reclamos.app';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha = d => new Date(d).toLocaleString('es-PY', {dateStyle:'short', timeStyle:'short'});
+const aviso = (el, t) => { el.textContent = t; el.hidden = !t; };
+const ver = v => { $('#login').hidden = v !== 'login'; $('#app').hidden = v !== 'app'; };
+const claseLocal = v => v > 12000000 ? 'A' : v >= 5000000 ? 'B' : 'C';
+let yo = null;
+
+async function cerrarSesion() {
+  try { await sb.auth.signOut(); } catch (e) {}
+  Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+}
+
+// tras = true cuando la persona acaba de escribir su usuario y contraseña
+async function entrar(tras) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return ver('login');
+  const { data: p } = await sb.from('perfiles').select('nombre,rol').eq('id', session.user.id).maybeSingle();
+  if (!p || p.rol !== 'admin') {
+    if (tras) await cerrarSesion();
+    ver('login');
+    return aviso($('#err'), tras ? 'Este usuario no es administrador.' : 'Tu sesión actual no es de administrador. Entra con un usuario administrador.');
+  }
+  yo = { id: session.user.id, nombre: p.nombre };
+  $('#quien').textContent = p.nombre;
+  ver('app');
+  resumen();
+}
+
+$('#fl').onsubmit = async e => {
+  e.preventDefault(); aviso($('#err'), '');
+  const u = $('#u').value.trim().toLowerCase().replace(/\s+/g, '');
+  const { error } = await sb.auth.signInWithPassword({ email: u.includes('@') ? u : u + DOMINIO, password: $('#p').value });
+  if (error) return aviso($('#err'), 'Usuario o contraseña incorrectos.');
+  $('#p').value = ''; entrar(true);
+};
+$('#salir').onclick = async () => { await cerrarSesion(); yo = null; limpiarCarga(); ver('login'); };
+
+const NOMBRES = { historica: 'Lista histórica (2026)', actual: 'Lista del año en curso (2027)', manual: 'Clientes sin verificar' };
+const bloqueada = { historica: false };
+async function resumen() {
+  const r = $('#resumen');
+  const { data, error } = await sb.rpc('resumen_clientes');
+  if (error || !data) { r.textContent = 'No se pudo leer el resumen.'; return; }
+  const orden = ['historica', 'actual', 'manual'];
+  r.innerHTML = orden.map(k => {
+    const d = data.find(x => x.lista === k); if (!d) return '';
+    if (k === 'historica') bloqueada.historica = !!d.bloqueada;
+    const cifras = k === 'manual'
+      ? `<div class="cifra"><b>${d.n_total}</b><span>sin verificar</span></div>`
+      : `<div class="cifra"><b>${d.n_total}</b><span>clientes</span></div><div class="cifra"><b>${d.n_a}</b><span>tipo A</span></div><div class="cifra"><b>${d.n_b}</b><span>tipo B</span></div><div class="cifra"><b>${d.n_c}</b><span>tipo C</span></div>`;
+    return `<div class="bloque"><h3>${NOMBRES[k]}${d.bloqueada ? '<span class="lista-tag bloq">bloqueada</span>' : ''}</h3>
+      <div class="cifras">${cifras}</div>
+      <p class="mut" style="margin:.5rem 0 0">${k === 'manual' ? '' : (d.ultima_carga ? 'Última carga: ' + fecha(d.ultima_carga) : 'Todavía no se cargó ningún Excel.')}</p></div>`;
+  }).join('');
+  document.querySelectorAll('.zona').forEach(z => {
+    if (z.dataset.lista === 'historica') { z.querySelector('.bloq').hidden = !bloqueada.historica; actualizarBoton(z); }
+  });
+  manuales();
+}
+async function manuales() {
+  const m = $('#manuales');
+  const { data, error } = await sb.rpc('listar_manuales');
+  if (error) { m.textContent = 'No se pudo leer la lista.'; return; }
+  if (!data.length) { m.textContent = 'No hay clientes sin verificar.'; return; }
+  m.innerHTML = '<div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Ciudad</th><th>Vendedor</th><th>Días</th><th></th></tr>' +
+    data.map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.nombre)}</td><td>${esc(x.ciudad)}</td><td>${esc(x.vendedor)}</td><td>${x.dias}${x.dias > 60 ? ' <b>(revisar)</b>' : ''}</td><td><button class="chico" data-cod="${esc(x.codigo)}">Descartar</button></td></tr>`).join('') + '</table></div>';
+}
+$('#manuales').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cod]'); if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.rpc('descartar_manual', { p_codigo: b.dataset.cod });
+  if (error) { b.disabled = false; return; }
+  resumen();
+});
+$('#cierra').oninput = e => { $('#bcierra').disabled = e.target.value.trim() !== 'CERRAR'; };
+$('#bcierra').onclick = async () => {
+  const m = $('#mcierra'); $('#bcierra').disabled = true; aviso(m, '');
+  const { data, error } = await sb.rpc('cerrar_anio');
+  if (error) { m.className = 'err'; aviso(m, 'No se pudo cerrar el año. No se cambió nada.'); $('#bcierra').disabled = false; return; }
+  $('#cierra').value = ''; m.className = 'okm'; aviso(m, `Listo: ${data} clientes pasaron a la lista histórica.`);
+  resumen();
+};
+
+// ---------- Lectura del Excel (todo en este navegador) ----------
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const ALIAS = {
+  codigo: ['codigo', 'cod', 'codigo cliente', 'cod cliente'],
+  nombre: ['nombre', 'razon social'],
+  venta: ['promedio', 'venta', 'ventas', 'monto', 'total'],
+  ciudad: ['ubicacion', 'ciudad', 'localidad'],
+  vendedor: ['vendedor']
+};
+function colDe(cab, claves) {
+  let i = cab.findIndex(h => claves.includes(h));
+  if (i < 0) i = cab.findIndex(h => claves.some(k => h.includes(k)));
+  return i;
+}
+function monto(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const t = String(v ?? '').replace(/[^\d.,-]/g, '');
+  if (!t) return null;
+  if (/^-?\d+$/.test(t)) return +t;
+  if (/^-?\d{1,3}([.,]\d{3})+$/.test(t)) return +t.replace(/[.,]/g, '');
+  if (/^-?\d+[.,]\d{1,2}$/.test(t)) return +t.replace(',', '.');
+  if (/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t)) return +t.replace(/\./g, '').replace(',', '.');
+  if (/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(t)) return +t.replace(/,/g, '');
+  return null;
+}
+async function leerExcel(file) {
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null });
+  let h = -1, cols = null;
+  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+    const cab = (rows[i] || []).map(norm), c = {};
+    for (const k in ALIAS) c[k] = colDe(cab, ALIAS[k]);
+    if (c.codigo >= 0 && c.nombre >= 0 && c.venta >= 0) { h = i; cols = c; break; }
+  }
+  if (h < 0) throw new Error('No encontré las columnas Código, Nombre y Promedio (o Venta) en las primeras filas. Revisa los títulos.');
+  const mapa = new Map(); let sinCodigo = 0, dup = 0; const malos = [];
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || r.every(x => x == null || x === '')) continue;
+    let cod = r[cols.codigo];
+    cod = typeof cod === 'number' ? String(Math.trunc(cod)) : String(cod ?? '').trim();
+    if (!cod) { sinCodigo++; continue; }
+    const m = monto(r[cols.venta]);
+    if (m === null) { malos.push(cod); continue; }
+    if (mapa.has(cod)) dup++;
+    mapa.set(cod, {
+      codigo: cod, nombre: String(r[cols.nombre] ?? '').trim(), venta: m,
+      ciudad: cols.ciudad >= 0 ? String(r[cols.ciudad] ?? '').trim() : '',
+      vendedor: cols.vendedor >= 0 ? String(r[cols.vendedor] ?? '').trim() : ''
+    });
+  }
+  return { filas: [...mapa.values()], sinCodigo, dup, malos, sinCiudad: cols.ciudad < 0, sinVendedor: cols.vendedor < 0 };
+}
+const zonas = {};   // por lista: { filas }
+function limpiarCarga(z) {
+  const zs = z ? [z] : [...document.querySelectorAll('.zona')];
+  zs.forEach(zz => {
+    zonas[zz.dataset.lista] = { filas: null };
+    zz.querySelector('.arch').value = ''; zz.querySelector('.chequeo').hidden = true;
+    zz.querySelector('.ok').checked = false; zz.querySelector('.imp').disabled = true;
+    zz.querySelector('.prev').innerHTML = ''; zz.querySelector('.resultado').innerHTML = '';
+    const d = zz.querySelector('.desbloq'); if (d) d.checked = false;
+  });
+}
+function actualizarBoton(z) {
+  const lista = z.dataset.lista, st = zonas[lista] || {};
+  const reemplaza = z.querySelector('[type=radio]:checked').value === 'reemplazar';
+  z.querySelector('.confirma').hidden = !reemplaza;
+  const bloqueoOk = lista !== 'historica' || !bloqueada.historica || z.querySelector('.desbloq').checked;
+  z.querySelector('.arch').disabled = !bloqueoOk;
+  z.querySelector('.imp').disabled = !(st.filas && st.filas.length) || !bloqueoOk || (reemplaza && !z.querySelector('.ok').checked);
+}
+document.querySelectorAll('.zona').forEach(z => {
+  const lista = z.dataset.lista, msg = z.querySelector('.msg');
+  zonas[lista] = { filas: null };
+  z.querySelectorAll('[type=radio]').forEach(r => r.onchange = () => actualizarBoton(z));
+  z.querySelector('.ok').onchange = () => actualizarBoton(z);
+  const dz = z.querySelector('.desbloq'); if (dz) dz.onchange = () => actualizarBoton(z);
+  z.querySelector('.arch').onchange = async e => {
+    const f = e.target.files[0]; aviso(msg, ''); zonas[lista].filas = null;
+    if (!f) return limpiarCarga(z);
+    try {
+      const r = await leerExcel(f);
+      const filas = zonas[lista].filas = r.filas;
+      const n = { A: 0, B: 0, C: 0 }; filas.forEach(x => n[claseLocal(x.venta)]++);
+      const avisos = [];
+      if (r.malos.length) avisos.push(`${r.malos.length} fila(s) con el monto ilegible quedan fuera (códigos: ${r.malos.slice(0, 5).map(esc).join(', ')}${r.malos.length > 5 ? '…' : ''}). Corrígelas en el Excel y vuelve a cargarlo.`);
+      if (r.sinCodigo) avisos.push(`${r.sinCodigo} fila(s) sin código quedan fuera.`);
+      if (r.dup) avisos.push(`${r.dup} código(s) repetido(s): se usa la última fila de cada uno.`);
+      if (r.sinCiudad) avisos.push('No encontré la columna Ubicación o Ciudad.');
+      if (r.sinVendedor) avisos.push('No encontré la columna Vendedor.');
+      z.querySelector('.resultado').innerHTML = `<p><b>${filas.length}</b> clientes listos para cargar: <span class="cl A">A: ${n.A}</span> <span class="cl B">B: ${n.B}</span> <span class="cl">C: ${n.C}</span></p>` +
+        (avisos.length ? `<ul class="lista">${avisos.map(a => `<li>${a}</li>`).join('')}</ul>` : '');
+      z.querySelector('.prev').innerHTML = '<tr><th>Código</th><th>Nombre</th><th>Ubicación</th><th>Vendedor</th><th>Tipo</th></tr>' +
+        filas.slice(0, 5).map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.nombre)}</td><td>${esc(x.ciudad)}</td><td>${esc(x.vendedor)}</td><td>${claseLocal(x.venta)}</td></tr>`).join('');
+      z.querySelector('.chequeo').hidden = false;
+      if (!filas.length) { msg.className = 'msg err'; aviso(msg, 'No hay filas válidas para cargar.'); }
+      actualizarBoton(z);
+    } catch (err) {
+      limpiarCarga(z); msg.className = 'msg err'; aviso(msg, err.message || 'No se pudo leer el archivo.');
+    }
+  };
+  z.querySelector('.imp').onclick = async () => {
+    const filas = zonas[lista].filas; if (!filas || !filas.length) return;
+    const b = z.querySelector('.imp'), txt = b.textContent; b.disabled = true; b.textContent = 'Cargando…'; aviso(msg, '');
+    const reemplaza = z.querySelector('[type=radio]:checked').value === 'reemplazar';
+    const { data, error } = await sb.rpc('importar_clientes', { p_lista: lista, p_filas: filas, p_reemplazar: reemplaza, p_forzar: lista === 'historica' && bloqueada.historica });
+    b.textContent = txt;
+    if (error) {
+      b.disabled = false; msg.className = 'msg err';
+      return aviso(msg, /LISTA_BLOQUEADA/.test(error.message || '') ? 'La lista histórica está bloqueada. Marca la casilla de arriba para modificarla.' : 'No se pudo cargar. No se cambió nada. ' + (error.message || ''));
+    }
+    limpiarCarga(z);
+    msg.className = 'msg okm'; aviso(msg, `Listo: ${data} clientes cargados.`);
+    resumen();
+  };
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+entrar();
+addEventListener('pageshow', e => { if (e.persisted) entrar(); });
+</script>
+</body>
+</html>
