@@ -96,7 +96,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
       <button class="btn" type="submit">Entrar</button>
       <p id="err" class="err" role="alert" hidden></p>
     </form>
-    <p class="vtag">Plataforma de Reclamos · v0.7</p>
+    <p class="vtag">Plataforma de Reclamos · v0.8</p>
   </main>
   <a class="irotro" href="index.html">Inicio de Vendedor</a>
 </div>
@@ -296,7 +296,7 @@ $('#tabsM').addEventListener('click', e => { const b = e.target.closest('[data-v
 async function sCargarLista() {
   if (!esMkt()) return;
   const { data, error } = await sb.from('solicitudes')
-    .select('id,codigo,cliente_codigo,cliente_nombre,ciudad,clase,tipo,estado,foto_path,created_at,perfiles(nombre)')
+    .select('id,codigo,cliente_codigo,cliente_nombre,ciudad,clase,tipo,detalle,estado,foto_path,created_at,perfiles(nombre)')
     .order('created_at', { ascending: false });
   if (error) { $('#listaS').innerHTML = '<li class="vacio">No se pudieron cargar las solicitudes.</li>'; return; }
   sTodas = data; sPintar();
@@ -331,6 +331,8 @@ function sDetalle() {
       <dt>Tipo de cliente</dt><dd><span class="clase cl-${esc(r.clase)}">${r.clase === 'N' ? 'Cliente nuevo, sin verificar' : 'Cliente ' + esc(r.clase)}</span></dd>
       <dt>Solicita</dt><dd>${esc(r.tipo)}</dd>
     </dl>
+    <h3>Lo que necesita</h3>
+    <div class="desc">${r.detalle ? esc(r.detalle) : '<span style="color:var(--mut)">El vendedor no agregó detalles.</span>'}</div>
     <div class="foto"></div>
     <h3>Estado</h3>
     <select id="estS" aria-label="Estado de la solicitud" style="max-width:220px">

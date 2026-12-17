@@ -106,7 +106,7 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
     <button class="btn" type="submit">Entrar</button>
     <p id="err" class="err" role="alert" hidden></p>
   </form>
-  <p class="vtag">Plataforma de Reclamos · v0.7</p>
+  <p class="vtag">Plataforma de Reclamos · v0.8</p>
 </main>
 <a class="irotro" href="panel.html">Inicio de Área</a>
 </div>
@@ -191,6 +191,8 @@ li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin
           <button type="button" class="tipo" data-tipo="Muestrario">Muestrario</button>
           <button type="button" class="tipo" data-tipo="Estante">Estante</button>
         </div>
+        <label for="sdet">Describe lo que necesitas (opcional)</label>
+        <textarea id="sdet" maxlength="1000" placeholder="Ej.: medidas, cantidad, colores, dónde irá en el local…" style="min-height:6rem"></textarea>
         <label>Foto (obligatoria)</label>
         <div class="fotos">
           <button type="button" class="btn sec" id="scam">Sacar foto</button>
@@ -531,7 +533,7 @@ $('#fs').onsubmit = async e => {
     const { error: e1 } = await sb.storage.from('fotos').upload(ruta, await reducir(fotoSol), { contentType: 'image/jpeg' });
     if (e1) throw e1;
   } catch (err) { b.disabled = false; return aviso($('#errs'), 'No se pudo subir la foto. Intenta de nuevo.'); }
-  const { data, error } = await sb.from('solicitudes').insert({ cliente_codigo: cliente.codigo, tipo: tipoSol, foto_path: ruta }).select('codigo').single();
+  const { data, error } = await sb.from('solicitudes').insert({ cliente_codigo: cliente.codigo, tipo: tipoSol, foto_path: ruta, detalle: $('#sdet').value.trim() || null }).select('codigo').single();
   b.disabled = false;
   if (error) return aviso($('#errs'), 'No se pudo enviar la solicitud. Intenta de nuevo.');
   $('#scodigo').textContent = data.codigo; $('#fs').hidden = true; $('#sok').hidden = false;
@@ -540,7 +542,7 @@ $('#scopiar').onclick = async e => {
   try { await navigator.clipboard.writeText($('#scodigo').textContent); e.target.textContent = 'Código copiado'; } catch (err) { e.target.textContent = 'Copia el código a mano'; }
 };
 $('#sotra').onclick = () => {
-  $('#fs').reset(); cliente = null; tipoSol = null; ponerFotoSol(null);
+  $('#fs').reset(); $('#sdet').value = ''; cliente = null; tipoSol = null; ponerFotoSol(null);
   $('#scli').hidden = true; $('#snuevo').hidden = true; document.querySelectorAll('.tipo').forEach(x => x.classList.remove('on'));
   $('#fs').hidden = false; $('#sok').hidden = true; $('#scopiar').textContent = 'Copiar código';
 };
@@ -553,7 +555,7 @@ async function cargarSol() {
   const l = $('#slista');
   l.innerHTML = '<li class="vacio">Cargando…</li>';
   const { data, error } = await sb.from('solicitudes')
-    .select('id,codigo,cliente_nombre,tipo,estado,foto_path,created_at').order('created_at', { ascending: false });
+    .select('id,codigo,cliente_nombre,tipo,detalle,estado,foto_path,created_at').order('created_at', { ascending: false });
   if (error) { l.innerHTML = '<li class="vacio">No se pudieron cargar tus solicitudes.</li>'; return; }
   if (!data.length) { l.innerHTML = '<li class="vacio">Todavía no enviaste solicitudes.</li>'; return; }
   l.innerHTML = data.map(r => `<li data-id="${r.id}" data-foto="${esc(r.foto_path)}">
@@ -564,6 +566,7 @@ async function cargarSol() {
       <span class="sub">${fecha(r.created_at)}, enviada a Marketing</span>
     </button>
     <div class="det" hidden>
+      ${r.detalle ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.detalle)}</p>` : ''}
       <div class="foto"></div>
       <div class="hilo"></div>
       <form class="resp"><input placeholder="Escribe un mensaje" required maxlength="1000" aria-label="Mensaje"><button>Enviar</button></form>
