@@ -49,6 +49,13 @@ th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
 .opc input{margin-top:.3rem}
 .cl{display:inline-block;font-size:.8rem;font-weight:700;padding:.05rem .5rem;border-radius:99px;background:var(--line)}
 .cl.A{background:var(--ok);color:#fff}.cl.B{background:var(--tag);color:var(--tagink)}
+.filtros{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.4rem}
+.filtros select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem}
+.filtros .chk{margin:0}
+.filtros .btn{width:auto;margin:0}
+.repres h3{margin:1rem 0 .2rem}
+.repres .cifras{grid-template-columns:repeat(4,1fr)}
+.repres table{min-width:640px}
 .lista-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .6rem;border-radius:99px;background:var(--line);margin-left:.4rem}
 .lista-tag.bloq{background:var(--tag);color:var(--tagink)}
 .bloque{background:var(--bg);border-radius:10px;padding:.8rem;margin-top:.7rem}
@@ -76,7 +83,7 @@ th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
       <button class="btn" type="submit">Entrar</button>
       <p id="err" class="err" role="alert" hidden></p>
     </form>
-    <p class="vtag">Plataforma de Reclamos · v0.7</p>
+    <p class="vtag">Plataforma de Reclamos · v0.8</p>
   </main>
 </div>
 
@@ -90,6 +97,19 @@ th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
   <section class="card">
     <h2>Clientes cargados</h2>
     <div id="resumen" class="mut">Cargando…</div>
+  </section>
+
+  <section class="card" id="cRep">
+    <h2>Reporte mensual de solicitudes</h2>
+    <p class="mut">Cartelería, muestrario y estante pedidos por los vendedores, con el detalle por cliente.</p>
+    <div class="filtros">
+      <select id="rmes" aria-label="Mes"></select>
+      <select id="ranio" aria-label="Año"></select>
+      <label class="chk"><input type="checkbox" id="rsolo"> <span>Contar solo las entregadas</span></label>
+      <button class="btn sec" id="rver" type="button">Ver reporte</button>
+    </div>
+    <div id="rres" class="repres"></div>
+    <button class="btn" id="rxls" type="button" hidden style="max-width:260px">Descargar Excel</button>
   </section>
 
   <section class="card zona" data-lista="historica">
@@ -145,7 +165,7 @@ th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
     <button class="btn peligro" id="bcierra" type="button" disabled style="max-width:260px">Cerrar el año</button>
     <p id="mcierra" role="status" hidden></p>
   </section>
-  <p class="vtag">Plataforma de Reclamos · v0.7</p>
+  <p class="vtag">Plataforma de Reclamos · v0.8</p>
 </div>
 
 <div class="ondas" aria-hidden="true"></div>
@@ -184,7 +204,7 @@ async function entrar(tras) {
   yo = { id: session.user.id, nombre: p.nombre };
   $('#quien').textContent = p.nombre;
   ver('app');
-  resumen();
+  resumen(); verReporte();
 }
 
 $('#fl').onsubmit = async e => {
@@ -194,7 +214,7 @@ $('#fl').onsubmit = async e => {
   if (error) return aviso($('#err'), 'Usuario o contraseña incorrectos.');
   $('#p').value = ''; entrar(true);
 };
-$('#salir').onclick = async () => { await cerrarSesion(); yo = null; limpiarCarga(); ver('login'); };
+$('#salir').onclick = async () => { await cerrarSesion(); yo = null; rep = null; $('#rres').innerHTML = ''; limpiarCarga(); ver('login'); };
 
 const NOMBRES = { historica: 'Lista histórica (2026)', actual: 'Lista del año en curso (2027)', manual: 'Clientes sin verificar' };
 const bloqueada = { historica: false };
@@ -240,6 +260,58 @@ $('#bcierra').onclick = async () => {
   if (error) { m.className = 'err'; aviso(m, 'No se pudo cerrar el año. No se cambió nada.'); $('#bcierra').disabled = false; return; }
   $('#cierra').value = ''; m.className = 'okm'; aviso(m, `Listo: ${data} clientes pasaron a la lista histórica.`);
   resumen();
+};
+
+// ---------- Reporte mensual ----------
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+let rep = null;
+(function () {
+  const hoy = new Date(), m = $('#rmes'), a = $('#ranio');
+  MESES.forEach((n, i) => m.add(new Option(n, i + 1)));
+  for (let y = hoy.getFullYear() + 1; y >= hoy.getFullYear() - 2; y--) a.add(new Option(y, y));
+  m.value = hoy.getMonth() + 1; a.value = hoy.getFullYear();
+})();
+const tipoCli = c => c === 'N' ? 'Nuevo' : c;
+const fechaCorta = d => new Date(d).toLocaleDateString('es-PY', { timeZone: 'America/Asuncion', day: '2-digit', month: '2-digit', year: 'numeric' });
+const filasRep = () => rep.filas.filter(f => !$('#rsolo').checked || f.estado === 'Entregada');
+async function verReporte() {
+  const out = $('#rres'); out.textContent = 'Cargando…'; $('#rxls').hidden = true;
+  const mes = +$('#rmes').value, anio = +$('#ranio').value;
+  const { data, error } = await sb.rpc('reporte_solicitudes', { p_anio: anio, p_mes: mes });
+  if (error) { out.innerHTML = '<p class="err">No se pudo cargar el reporte.</p>'; return; }
+  rep = { mes, anio, filas: data }; pintarReporte();
+}
+function pintarReporte() {
+  if (!rep) return;
+  const f = filasRep(), c = (k, v) => f.filter(x => x[k] === v).length, out = $('#rres');
+  const titulo = `${MESES[rep.mes - 1]} ${rep.anio}`;
+  if (!f.length) { out.innerHTML = `<h3>${titulo}</h3><p class="mut">No hay solicitudes en este período.</p>`; $('#rxls').hidden = true; return; }
+  out.innerHTML = `<h3>${titulo}</h3>
+    <div class="cifras">
+      <div class="cifra"><b>${f.length}</b><span>acciones</span></div>
+      <div class="cifra"><b>${c('tipo', 'Cartelería')}</b><span>Cartelería</span></div>
+      <div class="cifra"><b>${c('tipo', 'Muestrario')}</b><span>Muestrario</span></div>
+      <div class="cifra"><b>${c('tipo', 'Estante')}</b><span>Estante</span></div></div>
+    <p class="mut" style="margin:.7rem 0 0">Por tipo de cliente: A ${c('clase', 'A')}, B ${c('clase', 'B')}, C ${c('clase', 'C')}, Nuevo ${c('clase', 'N')}</p>
+    <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Tipo de cliente</th><th>Acción</th><th>Fecha</th><th>Vendedor</th><th>Estado</th><th>Solicitud</th></tr>` +
+    f.map(x => `<tr><td>${esc(x.cliente_codigo)}</td><td>${esc(x.cliente_nombre)}</td><td>${esc(tipoCli(x.clase))}</td><td>${esc(x.tipo)}</td><td>${fechaCorta(x.creada)}</td><td>${esc(x.vendedor)}</td><td>${esc(x.estado)}</td><td>${esc(x.codigo)}</td></tr>`).join('') +
+    '</table></div>';
+  $('#rxls').hidden = false;
+}
+$('#rver').onclick = verReporte;
+$('#rmes').onchange = $('#ranio').onchange = verReporte;
+$('#rsolo').onchange = pintarReporte;
+$('#rxls').onclick = () => {
+  const f = filasRep(), c = (k, v) => f.filter(x => x[k] === v).length;
+  const resumen = [[`Reporte de acciones: ${MESES[rep.mes - 1]} ${rep.anio}` + ($('#rsolo').checked ? ' (solo entregadas)' : '')], [],
+    ['Cantidad de acciones', f.length], ['Cartelería', c('tipo', 'Cartelería')], ['Muestrario', c('tipo', 'Muestrario')], ['Estante', c('tipo', 'Estante')], [],
+    ['Por tipo de cliente'], ['A', c('clase', 'A')], ['B', c('clase', 'B')], ['C', c('clase', 'C')], ['Nuevo (sin historial)', c('clase', 'N')]];
+  const detalle = [['Código', 'Nombre', 'Tipo de cliente', 'Acción realizada', 'Fecha', 'Vendedor', 'Solicitud', 'Estado', 'Detalle del pedido']]
+    .concat(f.map(x => [x.cliente_codigo, x.cliente_nombre, tipoCli(x.clase), x.tipo, fechaCorta(x.creada), x.vendedor, x.codigo, x.estado, x.detalle || '']));
+  const wb = XLSX.utils.book_new(), h1 = XLSX.utils.aoa_to_sheet(resumen), h2 = XLSX.utils.aoa_to_sheet(detalle);
+  h1['!cols'] = [{ wch: 26 }, { wch: 12 }]; h2['!cols'] = [10, 32, 16, 18, 12, 20, 15, 12, 50].map(w => ({ wch: w }));
+  XLSX.utils.book_append_sheet(wb, h1, 'Resumen'); XLSX.utils.book_append_sheet(wb, h2, 'Detalle');
+  XLSX.writeFile(wb, `Reporte-acciones-${rep.anio}-${String(rep.mes).padStart(2, '0')}.xlsx`);
 };
 
 // ---------- Lectura del Excel (todo en este navegador) ----------
